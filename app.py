@@ -10,6 +10,8 @@ from flask import Flask, jsonify, request, send_file
 BASE = os.path.dirname(os.path.abspath(__file__))
 DB = os.path.join(BASE, "data.json")
 COLS = ["officers", "cars", "shifts", "callsigns", "departments", "units", "folders", "contacts", "log", "archive", "ranks", "regions"]
+# Személyes adminisztrációs elemek: minden rekord a létrehozó felhasználóhoz kötődik.
+USER_SCOPED_COLS = {"officers", "cars", "shifts", "callsigns", "departments", "units", "folders", "contacts"}
 ST = {"kuldheto": "Küldhető", "intezkedik": "Intézkedik", "szuneten": "Szüneten", "egyeb": "Egyéb feladat"}
 app = Flask(__name__, static_folder=os.path.join(BASE, "static"), static_url_path="/static")
 app.secret_key = os.environ.get("SECRET_KEY", "brfk-tik-local-secret-change-this")
@@ -280,6 +282,11 @@ def state():
         if changed:
             save(d)
         d["now"] = now()
+        actor = current_user()
+        # A személyes adminisztrációs listák csak a belépett felhasználó saját rekordjait adják vissza.
+        if actor:
+            for col in USER_SCOPED_COLS:
+                d[col] = [item for item in d.get(col, []) if item.get("owner_id") == actor.get("id")]
         d["users"] = [{k:u.get(k) for k in ("id","name","rank","department")} for u in d.get("users", [])]
         d["ranks"] = [{"id": str(i), "name": r} if isinstance(r, str) else r for i, r in enumerate(d.get("ranks", []))]
         return jsonify(d)
@@ -293,6 +300,9 @@ def add(col):
     with LOCK:
         d = load()
         b["id"] = uuid.uuid4().hex[:8]
+        actor = current_user()
+        if col in USER_SCOPED_COLS and col != "units":
+            b["owner_id"] = actor.get("id") if actor else None
         if col == "regions":
             name = str(b.get("name", "")).strip()
             if not name or any(x.get("name", "").casefold() == name.casefold() for x in d["regions"]): return jsonify({"error": "Üres vagy már létező régiónév."}), 400
@@ -350,6 +360,9 @@ def update(col, i):
         o = next((x for x in d[col] if x["id"] == i), None)
         if not o:
             return {"error": "nincs ilyen elem"}, 404
+        actor = current_user()
+        if col in USER_SCOPED_COLS and (not actor or o.get("owner_id") != actor.get("id")):
+            return jsonify({"error": "Ez a rekord nem a saját adminisztrációs adataid közé tartozik."}), 403
         if col == "units":
             if "region_id" in b and not any(r.get("id") == b["region_id"] for r in d.get("regions", [])):
                 return jsonify({"error": "Érvénytelen régió."}), 400
@@ -386,6 +399,13 @@ def delete(col, i):
         return {"error": "ismeretlen"}, 404
     with LOCK:
         d = load()
+        actor = current_user()
+        if col in USER_SCOPED_COLS:
+            owned = next((x for x in d.get(col, []) if x.get("id") == i), None)
+            if not owned:
+                return jsonify({"error": "Nincs ilyen saját rekord."}), 404
+            if not actor or owned.get("owner_id") != actor.get("id"):
+                return jsonify({"error": "Ez a rekord nem a saját adminisztrációs adataid közé tartozik."}), 403
         if col == "regions":
             if any(u.get("region_id") == i for u in d.get("units", [])):
                 return jsonify({"error": "A régió nem törölhető, mert aktív egységek tartoznak hozzá. Helyezd át őket előbb."}), 409
