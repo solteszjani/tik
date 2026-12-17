@@ -1,37 +1,50 @@
-BRFK TIK – NEON SQL + VERCEL TELEPÍTÉS (adatimport csomaggal)
+BRFK TIK – Vercel + Neon telepítési útmutató (routing javított csomag)
 
-A Flask alkalmazás Neon PostgreSQL adatbázist használ DATABASE_URL beállítás esetén. A teljes állapot a brfk_tik_state táblában, JSONB formátumban tárolódik. A tábla automatikusan létrejön az első kapcsolódáskor.
+FÁJLSZERKEZET
+A GitHub repository gyökerében legyen:
+- app.py
+- vercel.json
+- requirements.txt
+- static/index.html
+- schema.sql
+- migrate_json_to_neon.py
+- data_import/ (adatimporthoz helyi használatra)
 
-1) NEON ADATBÁZIS
-- Neon Console-ban hozz létre PostgreSQL projektet és adatbázist.
-- Connection Details alatt másold a connection stringet (passworddal), SSL-t használó kapcsolathoz.
-- A valós DATABASE_URL-t ne oszd meg chatben, ne tedd forráskódba, ne commitold.
+VERCEL ROUTING
+A vercel.json az összes útvonalat az app.py Flask alkalmazásra irányítja úgy,
+hogy az eredeti URL útvonal megmarad. A főoldal "/" így az app.py index()
+route-jára kerül, nem egy API-végpontra.
+A csomagból a régi api/index.py és régi, /api/index-re irányító vercel.json
+nem használható. Ha a GitHub repositoryban korábbról megmaradt api/index.py,
+töröld; az api könyvtár ne legyen a deployment belépési pontja.
 
-2) ADATIMPORT (a csomagban levő data_import/data.json)
-Windows PowerShell a projekt könyvtárában:
-  py -m pip install -r requirements.txt
-  $env:DATABASE_URL="postgresql://...Neon connection string..."
-  py migrate_json_to_neon.py
+GITHUB FRISSÍTÉS
+1. Csomagold ki ezt a ZIP-et.
+2. A fájlokat a GitHub repository gyökerébe töltsd fel (ne egy új almappába).
+3. A régi vercel.json fájlt cseréld erre.
+4. Töröld a régi api/index.py fájlt.
+5. Commitold a módosításokat.
 
-Az import alapértelmezésben nem írja felül a már létező Neon rekordot. Ha szándékosan felül kell írni, készíts előbb Neon backupot, majd futtasd:
-  py migrate_json_to_neon.py --replace
+VERCEL PROJEKT
+- Root Directory: üres / repository gyökér (.)
+- Framework Preset: Other
+- Settings > Environment Variables:
+  DATABASE_URL = Neon PostgreSQL connection string
+  SECRET_KEY = hosszú, véletlenszerű titkos érték
+- A változók Production környezetre legyenek beállítva.
+- A GitHub commit után ellenőrizd a friss deploymentet; szükség esetén Redeploy.
 
-3) VERCEL ENVIRONMENT VARIABLES
-Vercel Project > Settings > Environment Variables:
-- DATABASE_URL = Neon connection string
-- SECRET_KEY = hosszú, véletlenszerű titkos érték (külön a Neon jelszótól)
-Mindkettőt állítsd be Production és szükség szerint Preview/Development környezetre. Redeploy.
+NEON
+A brfk_tik_state tábla automatikusan létrejön az app első Neon-kapcsolatakor.
+A schema.sql további táblákat tartalmaz, de azokat külön kell futtatni:
+Neon Console > SQL Editor > a schema.sql teljes tartalma > Run.
+A jelenlegi app adatkezelése továbbra is a brfk_tik_state JSONB rekordot használja;
+a többi normalizált tábla létrehozása nem jelenti automatikusan az adatok migrálását.
 
-4) DEPLOY
-- GitHub repositoryba a projektkódot töltsd fel (app.py, static/, api/, vercel.json, requirements.txt, schema.sql, migrációs script).
-- A data_import/data.json fájlt NE töltsd fel a GitHubra; a .gitignore kizárja.
-- Vercel: import repository; Framework preset: Other; deploy.
-- vercel.json a /api/index Python Flask handlerhez irányít.
-
-5) HELYI / VERCEL MŰKÖDÉS
-- DATABASE_URL beállítva: Neon-t használ.
-- DATABASE_URL hiányzik: helyi data.json fallback marad.
-- A Vercel fájlrendszere ideiglenes, ott a JSON-fájl fallback nem tartós; Neon env szükséges.
-- Jelen adatmodell egy JSONB singleton sor. Kis/mérsékelt terhelésű átportolás; párhuzamos írási műveleteknél teljes-state frissítési ütközés lehetséges. Nagyobb terhelésre normalizált SQL táblákat érdemes tervezni.
-
-FONTOS: a tényleges Neon projektbe való csatlakozás/deploy csak a saját Neon connection string és Vercel hozzáférés birtokában végezhető el. Ezt a titkot ne küldd be a chatbe.
+HIBAKERESÉS
+- Ha a főoldalon JSON "Bejelentkezés szükséges" hiba jelenik meg, ellenőrizd,
+  hogy a GitHubon a javított vercel.json van-e, az api/index.py törölve lett-e,
+  a Vercel Root Directory a repository gyökere-e, és a legújabb commit deployolódott-e.
+- A Vercel Deployment részén a deployment commit hash egyezzen a GitHub legutóbbi commitjával.
+- DATABASE_URL és SECRET_KEY hiányában az alkalmazás nem fog helyesen működni
+  tartós, szerveroldali környezetben.
