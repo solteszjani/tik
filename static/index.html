@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BRFK TIK – Irányítás</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;800&family=Orbitron:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#030914;--pn:rgba(9,22,45,.78);--ln:rgba(70,140,210,.3);--ac:#19d3f3;--tx:#e8f1ff;--mu:#6f86a8;
+--kuldheto:#2ee59d;--intezkedik:#ffb020;--szuneten:#ff4d6d;--egyeb:#a78bfa;--disp:"Orbitron","Exo 2",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;height:100vh;display:grid;grid-template-columns:245px minmax(0,1fr);color:var(--tx);font:14px/1.4 "Exo 2",system-ui,sans-serif;overflow:hidden;
+background:radial-gradient(900px 500px at 70% -10%,#0d2d58,transparent 70%),linear-gradient(var(--bg),#02060f)}
+body.auth-screen{display:block;min-height:100vh;height:auto;overflow:auto;}
+body.auth-screen>main{display:grid;place-items:center;min-height:100vh;width:100%;max-width:none;margin:0;padding:40px 20px;}
+body.auth-screen .mod{width:min(560px,calc(100vw - 32px));max-width:560px;margin:0 auto;padding:36px;}
+body.auth-screen h1{font-size:clamp(25px,4vw,34px);line-height:1.15;overflow-wrap:anywhere;}
+body.auth-screen .stk{display:grid;grid-template-columns:1fr;gap:12px;width:100%;}
+body.auth-screen .stk input,body.auth-screen .stk select,body.auth-screen .stk button{width:100%;min-width:0;}
+@media(max-width:520px){body.auth-screen .mod{padding:24px;}body.auth-screen>main{padding:20px 12px;}}
+nav{border-right:1px solid var(--ln);padding:26px 18px;display:flex;flex-direction:column;background:rgba(2,8,20,.6)}
+.brand{display:flex;gap:12px;align-items:center;margin-bottom:34px}
+.logo{width:42px;height:42px;border:1px solid var(--ac);border-radius:6px;display:grid;place-items:center;font:800 18px var(--disp);color:var(--ac);box-shadow:0 0 14px rgba(25,211,243,.3)}
+.brand b{font:800 17px var(--disp);letter-spacing:.06em;display:block}.brand small{font-size:10px;letter-spacing:.2em;color:var(--mu)}
+nav small.h{font-size:10px;letter-spacing:.25em;color:var(--mu);margin:0 0 10px 6px;font-weight:800}
+nav a{display:flex;gap:12px;align-items:center;padding:14px;margin-bottom:6px;color:#9db3d3;text-decoration:none;font-weight:800;font-size:12px;letter-spacing:.1em;border-left:2px solid transparent;cursor:pointer}
+nav a:hover{color:#fff;background:rgba(25,211,243,.06)}
+nav a.on{color:#fff;background:rgba(25,211,243,.12);border-color:var(--ac)}
+.sys{margin-top:auto;border-top:1px solid var(--ln);padding-top:14px;font-size:10px;letter-spacing:.14em;color:var(--mu);display:flex;gap:10px}
+.sys b{color:var(--tx);display:block}.dot{width:7px;height:7px;border-radius:50%;background:var(--kuldheto);box-shadow:0 0 8px var(--kuldheto);margin-top:4px;flex:none}
+main{overflow:auto;padding:28px 36px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:26px;gap:20px}
+.eb{font-size:10px;letter-spacing:.22em;color:var(--mu);font-weight:800}
+h1{font:800 30px var(--disp);margin:6px 0 0;letter-spacing:.03em}
+h2{font:800 19px var(--disp);margin:4px 0 0;letter-spacing:.03em}
+.clock{font:600 12px var(--disp);color:var(--mu);letter-spacing:.1em;text-align:right}
+.btn,button{font:inherit;cursor:pointer}
+.pri{background:rgba(25,211,243,.07);border:1px solid var(--ac);color:var(--ac);padding:14px 22px;font-weight:800;font-size:12px;letter-spacing:.1em}
+.pri:hover{background:rgba(25,211,243,.18)}
+.ghost{background:rgba(15,40,80,.4);border:1px solid var(--ln);color:#9db3d3;padding:10px 14px;font-size:10px;font-weight:800;letter-spacing:.12em}
+.ghost:hover{border-color:var(--ac);color:#fff}
+.stats{display:flex;border:1px solid var(--ln);background:var(--pn);width:max-content;margin-bottom:30px;max-width:100%}
+.stats div{padding:14px 30px 14px 20px;border-right:1px solid var(--ln);min-width:130px}
+.stats div:last-child{border:0}.stats small{font-size:10px;letter-spacing:.18em;color:var(--mu);font-weight:800}
+.stats b{display:block;font:800 26px var(--disp);margin-top:6px}
+.sec{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:14px}.hint{font-size:10px;letter-spacing:.14em;color:var(--mu)}
+.cards{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.card{--c:var(--kuldheto);width:360px;border:1px solid var(--ln);border-top:2px solid var(--c);background:var(--pn);padding:20px;position:relative;box-shadow:0 0 22px -10px var(--c)}
+.card.drag{opacity:.4}
+.card .hd{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding-right:14px}
+.card h3{margin:0;font:800 24px var(--disp);letter-spacing:.01em;word-break:break-word}
+.badge{border:1px solid var(--c);color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);font-size:9px;font-weight:800;letter-spacing:.1em;padding:5px 7px;white-space:nowrap}
+.sub{font-size:10px;letter-spacing:.14em;color:var(--mu);margin:6px 0 16px}
+.grip{position:absolute;top:6px;right:6px;color:var(--mu);cursor:grab;font-size:16px;padding:2px 4px;user-select:none}
+.grip:hover{color:var(--ac)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:14px 0;border-top:1px solid var(--ln)}
+label,.lb{display:block;font-size:9px;letter-spacing:.16em;color:var(--mu);font-weight:800;margin-bottom:5px;text-transform:uppercase}
+.g2 b{font-size:13px;display:block}.g2 i{font-style:normal;color:var(--mu);font-size:11px;display:block;margin-bottom:6px}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.tag{border:1px solid rgba(25,211,243,.5);background:rgba(25,211,243,.07);border-radius:10px;padding:2px 9px;font-size:8.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#bfeeff}
+.tag.dep{border-color:rgba(167,139,250,.6);background:rgba(167,139,250,.1);color:#d9ccff}
+.zone{border:1px solid var(--c);background:color-mix(in srgb,var(--c) 8%,transparent);padding:12px;margin:2px 0 14px}
+.cd{font:800 34px var(--disp);color:var(--c);margin-top:2px}
+.zone p{margin:4px 0 0;font-weight:600;white-space:pre-wrap;word-break:break-word}.zone[data-act]{cursor:pointer}
+textarea,input,select{width:100%;font:inherit;color:var(--tx);background:rgba(3,10,25,.8);border:1px solid var(--ln);padding:11px;outline:none;border-radius:0}
+textarea:focus,input:focus,select:focus{border-color:var(--ac)}textarea{resize:vertical;min-height:70px}
+select option{background:#0a1a33}
+.lnk{background:none;border:0;color:var(--ac);font-size:10px;font-weight:800;letter-spacing:.12em;padding:8px 0;text-transform:uppercase}
+.ctl{display:flex;gap:8px;margin-top:6px}.ctl select{flex:1;border-color:var(--c)}.ctl .ghost{padding:0 14px}
+.x{background:rgba(15,40,80,.4);border:1px solid var(--ln);color:#9db3d3;width:38px}.x:hover{color:var(--szuneten);border-color:var(--szuneten)}
+.empty{border:1px dashed var(--ln);padding:40px;color:var(--mu);width:100%;text-align:center}
+/* telefonkönyv */
+.crumbs{display:flex;gap:8px;align-items:center;margin-bottom:18px;flex-wrap:wrap}
+.crumb{padding:8px 12px;border:1px solid var(--ln);background:var(--pn);font-weight:800;font-size:12px;letter-spacing:.06em;cursor:pointer}
+.crumb:hover,.over{border-color:var(--ac)!important;background:rgba(25,211,243,.15)!important}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.tile{border:1px solid var(--ln);background:var(--pn);padding:16px;position:relative;cursor:default;user-select:none}
+.tile:hover{border-color:var(--ac)}.tile.folder{cursor:pointer}.tile.dr{opacity:.35}
+.tile .ic{font-size:30px;line-height:1;color:var(--ac)}
+.tile b{display:block;margin:10px 0 2px;word-break:break-word}.tile small{color:var(--mu);display:block;word-break:break-word}
+.tile .av{width:38px;height:38px;border-radius:50%;border:1px solid var(--ac);display:grid;place-items:center;font:800 14px var(--disp);color:var(--ac)}
+.tile .acts{position:absolute;top:8px;right:8px;display:flex;gap:4px}
+.tile .acts button{background:rgba(15,40,80,.6);border:1px solid var(--ln);color:#9db3d3;font-size:12px;width:26px;height:26px;padding:0}
+.tile .acts button:hover{color:#fff;border-color:var(--ac)}
+/* admin */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.tabs button{padding:12px 16px}.tabs .on{border-color:var(--ac);color:var(--ac);background:rgba(25,211,243,.1)}
+.row{display:flex;gap:10px;align-items:center;border:1px solid var(--ln);background:var(--pn);padding:12px 14px;margin-bottom:8px}
+.row .rm{flex:1;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.row .rm i{font-style:normal;color:var(--mu)}.row .sub2{padding-left:26px}
+.row .ghost{height:38px}.row .x{height:38px}
+/* modal + toast */
+.modal{position:fixed;inset:0;background:rgba(1,5,14,.75);display:grid;place-items:center;z-index:9;backdrop-filter:blur(3px)}
+.box{width:min(460px,92vw);max-height:92vh;overflow:auto;background:#07142b;border:1px solid var(--ac);padding:24px;box-shadow:0 0 40px rgba(25,211,243,.2)}
+.box h3{margin:0 0 18px;font:800 18px var(--disp)}.box label{margin-top:14px}
+.chk{display:flex;gap:10px;align-items:center;padding:7px 0;text-transform:none;font-size:13px;letter-spacing:0;color:var(--tx);font-weight:600;margin:0;cursor:pointer}.chk input{width:auto}
+.err{color:var(--szuneten);font-weight:600;margin-top:12px;min-height:18px}
+.btns{display:flex;justify-content:flex-end;gap:10px;margin-top:10px}.btns .ghost,.btns .pri{padding:12px 18px}
+.toast{position:fixed;bottom:24px;right:24px;background:#07142b;border:1px solid var(--szuneten);padding:14px 18px;z-index:10;max-width:340px;font-weight:600}
+.folder-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:16px}
+.region-folder,.unit-folder{min-height:132px;text-align:left;padding:18px;border:1px solid var(--ln);background:linear-gradient(145deg,rgba(14,32,62,.95),rgba(7,18,38,.95));color:var(--tx);display:flex;flex-direction:column;align-items:flex-start;gap:7px;cursor:pointer;border-radius:12px}
+.region-folder:hover,.unit-folder:hover{border-color:var(--ac);box-shadow:0 0 22px -12px var(--ac)}
+.folder-icon{font-size:30px;color:var(--ac);line-height:1}.region-folder b,.unit-folder b{font:800 16px var(--disp)}.region-folder small,.unit-folder small{font-size:11px;color:var(--mu)}
+@media(max-width:800px){body{grid-template-columns:1fr;overflow:auto;height:auto}nav{flex-direction:row;flex-wrap:wrap}.brand{margin:0}.sys,nav small.h{display:none}.card{width:100%}}
+@media(prefers-reduced-motion:no-preference){.card{transition:box-shadow .3s}}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+[hidden]{display:none!important}
+body{background:radial-gradient(1000px 520px at 80% -10%,#10356a,transparent 70%),radial-gradient(700px 400px at 0 100%,#0a2a4a,transparent 70%),linear-gradient(#050d1c,#02060f)}
+nav{backdrop-filter:blur(10px);background:rgba(4,12,28,.7)}nav a{border-radius:10px;border-left:0}nav a.on{box-shadow:inset 3px 0 var(--ac)}
+.logo,.card,.tile,.row,.stats,.box,.zone,.crumb,.empty{border-radius:14px}
+.card{border:1px solid color-mix(in srgb,var(--c) 35%,transparent);border-top:3px solid var(--c);background:linear-gradient(180deg,rgba(14,32,62,.85),rgba(7,18,38,.85))}
+.badge,.tag{border-radius:20px}.pri,.ghost,.x,input,select,textarea,.chip,.tile .acts button{border-radius:10px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:center}.bar input{max-width:360px;margin-left:auto}
+.chip{background:rgba(15,40,80,.4);border:1px solid var(--ln);color:#9db3d3;padding:9px 14px;font-weight:800;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.chip em{font-style:normal;margin-left:8px;color:var(--ac)}.chip.on{border-color:var(--ac);color:#fff;background:rgba(25,211,243,.14)}
+.left{font-size:11px;font-weight:600;color:var(--mu);margin:-8px 0 12px}.left.warn{color:var(--intezkedik)}.left.bad{color:var(--szuneten)}
+.el{color:var(--c);font-family:var(--disp)}.zone b{display:block}
+.note-in{display:grid;gap:10px;grid-template-columns:220px 1fr auto;margin-bottom:20px;align-items:start}
+.ev{display:grid;grid-template-columns:130px 170px 1fr 34px;gap:14px;align-items:center;padding:11px 14px;border:1px solid var(--ln);border-left:3px solid var(--mu);background:var(--pn);border-radius:10px;margin-bottom:6px}
+.ev.note{border-left-color:var(--ac)}.ev.status{border-left-color:var(--intezkedik)}.ev.report{border-left-color:var(--egyeb)}
+.ev time{font:600 11px var(--disp);color:var(--mu)}.ev .x{height:30px;width:30px}
+.arc{border:1px solid var(--ln);background:var(--pn);border-radius:12px;margin-bottom:8px;--c:var(--intezkedik)}
+.arc summary{display:flex;gap:16px;align-items:center;padding:13px 16px;cursor:pointer;flex-wrap:wrap}
+.arc summary b{font:800 15px var(--disp);min-width:170px}.arc summary span{color:var(--mu);font-size:12px}
+.arc summary .badge{color:var(--c);font-size:9px}.arc .badge.man{--c:var(--ac)}
+.arc summary time{margin-left:auto;font:600 11px var(--disp);color:var(--mu)}
+.arc .ad{padding:4px 18px 16px;border-top:1px solid var(--ln)}.arc .ad p{margin:2px 0 12px}
+.evl{font-size:12px;padding:3px 0;color:#c4d4ee}.evl time{color:var(--mu);font:600 10px var(--disp);margin-right:10px}
+.zone.brk{border:1px solid #8c2a40;background:rgba(120,18,40,.16);border-radius:0;padding:12px 14px}
+.zone.brk .lb{color:#a98791}.zone.brk .cd{color:#ff5c7a;font-size:36px;letter-spacing:.02em;margin-top:6px}
+.mods{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.mod{border:1px solid var(--ln);background:var(--pn);padding:20px;min-width:0}.mod h2{margin:4px 0 16px}
+.inl{display:flex;gap:8px;margin-bottom:12px}.inl input{flex:1;min-width:0}.inl select{width:190px;flex:none}.inl input[type=time]{flex:none;width:150px}.inl .pri{padding:0 20px;white-space:nowrap;flex:none}
+.stk{display:grid;gap:8px;margin-bottom:12px}.stk .pri{justify-self:start;padding:13px 20px}
+.mod input,.mod select,.mod .pri,.lr .ghost,.lr .x{border-radius:0}
+.perm{border:1px solid var(--ac);border-radius:12px;background:rgba(25,211,243,.05);padding:12px 16px;display:flex;flex-wrap:wrap;gap:6px 22px}
+.perm .chk{text-transform:uppercase;font-size:11px;font-weight:800;letter-spacing:.04em}
+.lr{display:flex;gap:8px;align-items:center;border:1px solid var(--ln);background:rgba(3,10,25,.55);padding:10px 12px;margin-bottom:8px}
+.lr .rm{flex:1;display:flex;gap:10px;align-items:center;flex-wrap:wrap;min-width:0}.lr .rm i{font-style:normal;color:var(--mu)}
+.lr .ghost{padding:8px 12px}.lr .x{width:34px;height:34px}.ll{max-height:480px;overflow:auto}
+@media(max-width:1100px){.mods{grid-template-columns:1fr}}
+.ctl{flex-wrap:wrap}.ctl select{flex:1 1 100%}.ctl .ghost{padding:11px 14px}.ctl .ghost:first-of-type{flex:1}.logo{flex:none}.brand small{letter-spacing:.12em}
+</style>
+</head>
+<body>
+<nav>
+  <div class="brand"><div class="logo">B</div><div><b>BRFK</b><small>TEVÉKENYSÉG IRÁNYÍTÁSI KÖZPONT</small></div></div>
+  <small class="h">NAVIGÁCIÓ</small>
+  <a data-p="main">⌂ SAJÁT EGYSÉGEK</a><a data-p="all">▣ ÖSSZES EGYSÉG</a><a data-p="pb">☎ TELEFONKÖNYV</a><a data-p="notes">▤ JEGYZETEK</a><a data-p="arch">▣ ARCHÍVUM</a><a data-p="admin">⚙ ADMINISZTRÁCIÓ</a>
+  <div class="sys"><span class="dot"></span><span><b id="meName">RENDSZER ONLINE</b><span id="meMeta">HELYI CSOMÓPONT</span><button id="logout" class="ghost" style="margin-top:8px">KIJELENTKEZÉS</button></span></div>
+</nav>
+<main id="view"></main>
+
+<script>
+const ST={kuldheto:"Küldhető",intezkedik:"Intézkedik",szuneten:"Szüneten",egyeb:"Egyéb feladat"};
+const PERMS=["Ügyintézői","Police Medic","Taser","Bombakutató"];
+let RANKS=[];
+let S={},off=0,page="main",pbF=null,tab="officers",dragging=false,lastExp=0,flt="all",q="",nf="all",draft="",arF=null,allRegion=null,allUnit=null;
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const by=(c,id)=>(S[c]||[]).find(x=>x.id===id);
+async function api(m,u,b){const r=await fetch("/api/"+u,{method:m,headers:{"Content-Type":"application/json"},body:b!==undefined?JSON.stringify(b):undefined});return r.json()}
+let ME=null;
+async function authRequest(path, body){const r=await fetch("/api/auth/"+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw new Error(d.error||"Hiba történt.");return d}
+function authView(mode="login",err=""){
+ document.body.classList.add("auth-screen");
+ document.body.innerHTML=`<main style="min-height:100vh;display:grid;place-items:center;padding:24px"><section class="mod" style="width:min(520px,100%);padding:30px"><div class="logo" style="margin-bottom:20px">B</div><div class="eb">BRFK TIK / AZONOSÍTÁS</div><h1 style="margin-bottom:22px">${mode==="login"?"BEJELENTKEZÉS":"REGISZTRÁCIÓ"}</h1><form id="authForm" class="stk">${mode==="register"?`<input name="name" placeholder="Teljes név" required><select name="rank" required>${RANKS.map(r=>`<option value="${esc(r)}">${esc(r)}</option>`).join("")}</select><select name="department" required><option value="" disabled selected>Osztály kiválasztása</option>${["I.","II.","III.","IV."].map(d=>`<option value="${d}">${d} osztály</option>`).join("")}</select>`:`<input name="name" placeholder="Teljes név" required>`}<input type="password" name="password" placeholder="Jelszó${mode==="register"?" (minimum 8 karakter)":""}" required><button class="pri">${mode==="login"?"BELÉPÉS":"FIÓK LÉTREHOZÁSA"}</button></form><p style="color:#ff8c9c">${esc(err)}</p><button class="ghost" id="authSwitch">${mode==="login"?"Még nincs fiókom – regisztráció":"Van már fiókom – belépés"}</button></section></main>`;
+ document.querySelector("#authSwitch").onclick=()=>authView(mode==="login"?"register":"login");
+ document.querySelector("#authForm").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),b=Object.fromEntries(f.entries());try{await authRequest(mode==="login"?"login":"register",b);location.reload()}catch(x){authView(mode,x.message)}};
+}
+function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),3500)}
+async function load(force){
+  const pa=S.archive?.length;S=await api("GET","state");RANKS=(S.ranks||[]).map(x=>typeof x==="string"?x:x.name);off=S.now-Date.now();if(!force&&(page==="admin"||page==="arch"&&pa===S.archive.length))return;
+  if(!force&&(document.querySelector(".modal")||dragging||document.activeElement?.matches("textarea,input,select")))return;
+  render();
+}
+const deptPath=id=>{const d=by("departments",id);if(!d)return"";const p=d.parent&&by("departments",d.parent);return p?p.name+" › "+d.name:d.name};
+const deptOpts=()=>{const t=S.departments.filter(d=>!d.parent),o=[];t.forEach(p=>{o.push([p.id,p.name]);S.departments.filter(c=>c.parent===p.id).forEach(c=>o.push([c.id,p.name+" › "+c.name]))});return o};
+const initials=n=>n.split(/\s+/).slice(0,2).map(w=>w[0]||"").join("").toUpperCase();
+
+/* ---------- általános űrlap-ablak ---------- */
+function form(title,fields,vals,save,cancel){
+  const m=document.createElement("div");m.className="modal";
+  const inp=f=>{const v=vals[f.k]??(f.type==="checks"?[]:"");
+    if(f.type==="select")return`<select name="${f.k}">${f.opts.map(([a,b])=>`<option value="${esc(a)}"${a===v?" selected":""}>${esc(b)}</option>`).join("")}</select>`;
+    if(f.type==="checks")return f.opts.map(o=>`<label class="chk"><input type="checkbox" name="${f.k}" value="${esc(o)}"${v.includes(o)?" checked":""}>${esc(o)}</label>`).join("");
+    if(f.type==="area")return`<textarea name="${f.k}">${esc(v)}</textarea>`;
+    return`<input name="${f.k}" type="${f.type||"text"}" value="${esc(v)}" autocomplete="off">`};
+  m.innerHTML=`<form class="box"><h3>${title}</h3>${fields.map(f=>`<label>${f.l}</label>${inp(f)}`).join("")}<div class="err"></div><div class="btns"><button type="button" class="ghost">Mégse</button><button class="pri">Mentés</button></div></form>`;
+  document.body.append(m);const fm=m.firstChild;
+  const close=c=>{m.remove();if(c&&cancel)cancel()};
+  fm.querySelector(".ghost").onclick=()=>close(1);
+  m.addEventListener("mousedown",e=>{if(e.target===m)close(1)});
+  m.addEventListener("keydown",e=>{if(e.key==="Escape")close(1)});
+  fm.onsubmit=async e=>{e.preventDefault();const out={};
+    for(const f of fields){out[f.k]=f.type==="checks"?[...fm.querySelectorAll(`[name=${f.k}]:checked`)].map(x=>x.value):fm.elements[f.k].value.trim();
+      if(f.req&&!out[f.k]){fm.querySelector(".err").textContent=`A(z) „${f.l}” kitöltése kötelező.`;return}}
+    const r=await save(out);if(r){fm.querySelector(".err").textContent=r;return}close(0);load(true)};
+  (fm.querySelector("input,select,textarea")||{}).focus?.();
+}
+
+/* ---------- főoldal ---------- */
+function viewMain(){
+  const mine=S.units.filter(u=>u.owner_id===ME?.id); const c=k=>mine.filter(u=>u.status===k).length;
+  $("#view").innerHTML=`<div class="top"><div><div class="eb">BRFK TIK / ÉLŐ MŰVELETEK</div><h1>SAJÁT EGYSÉGEK</h1></div>
+  <div style="text-align:right"><div class="clock" id="clk"></div><br><button class="pri" data-act="newunit">+ ÚJ EGYSÉG</button></div></div>
+  <div class="stats"><div><small>ÖSSZES EGYSÉG</small><b>${mine.length}</b></div><div><small>KÜLDHETŐ</small><b style="color:var(--kuldheto)">${c("kuldheto")}</b></div><div><small>INTÉZKEDIK</small><b style="color:var(--intezkedik)">${c("intezkedik")}</b></div><div><small>SZÜNETEN</small><b style="color:var(--szuneten)">${c("szuneten")}</b></div><div><small>EGYÉB</small><b style="color:var(--egyeb)">${c("egyeb")}</b></div></div>
+  <div class="dashgrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:18px 0">
+  <section class="mod" style="padding:18px"><div class="eb">BEJELENTKEZETT ÜGYELETES</div><h2 style="margin-top:8px">${esc(ME?.name||"—")}</h2><div class="hint">${esc(ME?.rank||"—")} · ${esc(ME?.class||ME?.department||"—")}</div></section>
+  <section class="mod" style="padding:18px"><div class="eb">RÉGIÓNKÉNTI STÁTUSZ</div>${(S.regions||[]).map(r=>{const ru=S.units.filter(u=>u.region_id===r.id);return `<div style="display:flex;justify-content:space-between;margin-top:8px"><b>${esc(r.name)}</b><span>${ru.length} un. · ${ru.filter(u=>u.status==="kuldheto").length} küldhető · ${ru.filter(u=>u.status==="intezkedik").length} intézkedik</span></div>`}).join("")||"Nincs régió"}</section>
+  <section class="mod" style="padding:18px"><div class="eb">UTOLSÓ 10 NAPLÓBEJEGYZÉS</div>${[...(S.log||[])].sort((a,b)=>(b.at||b.created||0)-(a.at||a.created||0)).slice(0,10).map(x=>`<div style="padding:7px 0;border-bottom:1px solid var(--ln)"><b>${esc(x.actor||"Naplózó ismeretlen")}</b><div>${esc(x.text||x.message||"Naplóbejegyzés")}</div><small class="hint">${x.at?new Date(x.at).toLocaleString("hu-HU"):""}</small></div>`).join("")||"Nincs naplóbejegyzés"}</section>
+  </div>
+  <div class="sec"><div><div class="eb">EGYSÉGKEZELŐ FELÜLET</div><h2>AKTÍV EGYSÉGEK</h2></div><span class="hint">ÁTHELYEZÉSHEZ HÚZD ⠿</span></div>
+  <div class="bar">${[["all","Mind"],...Object.entries(ST)].map(([k,v])=>`<button class="chip" data-act="flt" data-k="${k}">${v}<em>${k==="all"?mine.length:c(k)}</em></button>`).join("")}<input id="q" value="${esc(q)}" placeholder="Gyors keresés: hívójel, járőr, rendszám, helyszín…"></div>
+  <div class="cards" id="cards">${S.units.map(card).join("")||'<div class="empty">Még nem hoztál létre egységet. Az „Új egység” gombbal kezdhetsz.</div>'}</div>`;
+  sortable($("#cards"));applyF();tick();
+}
+function viewAllUnits(){
+ const regions=S.regions||[];
+ const units=[...S.units].sort((a,b)=>(b.created||0)-(a.created||0));
+ const c=k=>units.filter(u=>u.status===k).length;
+ const region=regions.find(r=>r.id===allRegion);
+ const selected=allUnit&&units.find(u=>u.id===allUnit);
+ const regionUnits=allRegion?units.filter(u=>u.region_id===allRegion):[];
+ let content="";
+ if(!allRegion){
+   content=`<div class="folder-grid">${regions.map(r=>{const n=units.filter(u=>u.region_id===r.id).length;return `<button class="region-folder" data-act="regionopen" data-id="${r.id}"><span class="folder-icon">▰</span><b>${esc(r.name)}</b><small>${n} egység</small></button>`}).join("")}</div>`;
+ }else if(!selected){
+   content=`<div class="crumbs"><button class="crumb" data-act="regionback">▣ Összes régió</button><span>›</span><b>${esc(region?.name||"Régió")}</b></div><div class="folder-grid">${regionUnits.map(u=>{const cs=by("callsigns",u.callsign);const L=by("officers",u.leader);return `<button class="unit-folder" data-act="unitopen" data-id="${u.id}"><span class="folder-icon">▱</span><b>${esc(cs?.name||u.code)}</b><small>${esc(u.code)} · ${esc(ST[u.status]||u.status)}</small><small>${esc(L?.name||"Nincs járőrvezető")}</small></button>`}).join("")||'<div class="empty">Ebben a régióban nincs aktív egység.</div>'}</div>`;
+ }else{
+   content=`<div class="crumbs"><button class="crumb" data-act="regionback">▣ Összes régió</button><span>›</span><button class="crumb" data-act="unitback">${esc(region?.name||"Régió")}</button><span>›</span><b>${esc(by("callsigns",selected.callsign)?.name||selected.code)}</b></div><div class="cards">${card(selected)}</div>`;
+ }
+ if(!allRegion){
+   content=`<div class="bar"><input id="q" placeholder="Keresés: régió, hívónév, járőr, rendszám…" value="${esc(q)}"></div>`+content;
+ }
+ $("#view").innerHTML=`<div class="top"><div><div class="eb">BRFK TIK / KÖZÖS ÁLLOMÁNY</div><h1>ÖSSZES EGYSÉG</h1></div><div class="clock">${units.length} AKTÍV EGYSÉG</div></div><div class="stats"><div><small>ÖSSZES EGYSÉG</small><b>${units.length}</b></div><div><small>KÜLDHETŐ</small><b>${c("kuldheto")}</b></div><div><small>INTÉZKEDIK</small><b>${c("intezkedik")}</b></div><div><small>SZÜNETEN</small><b>${c("szuneten")}</b></div></div>${content}`;
+ if(selected){sortable($("#cards"));tick()}
+}
+
+function card(u){
+  const L=by("officers",u.leader),P=by("officers",u.partner),sh=by("shifts",u.shift),car=by("cars",u.car),cs=by("callsigns",u.callsign);
+  const st=sh?`${sh.from}-${sh.to}`:"—";const hay=[cs?.name,L?.name,P?.name,car?.plate,u.loc,u.note,u.code].join(" ").toLowerCase();
+  const who=(o,t)=>`<div><span class="lb">${t}</span><b>${o?esc(o.name):"—"}</b><i>${o?esc(o.rank):"törölt járőr"}</i><div class="tags">${o?o.perms.map(p=>`<span class="tag">${esc(p)}</span>`).join("")+(o.dept&&by("departments",o.dept)?`<span class="tag dep">${esc(deptPath(o.dept))}</span>`:""):""}</div></div>`;
+  const zone=u.status==="szuneten"?`<div class="zone brk"><span class="lb">Szünet visszaszámláló</span><div class="cd" data-end="${u.breakEnd}">--:--</div></div>`
+    :u.status==="intezkedik"?`<div class="zone" data-act="note" title="Kattints a szerkesztéshez"><span class="lb">Intézkedés helyszíne</span><b>${esc(u.loc)||"—"}</b><p>${esc(u.note)}</p></div>`
+    :u.status==="egyeb"?`<div class="zone" data-act="note" title="Kattints a szerkesztéshez"><span class="lb">Egyéb feladat</span><p>${esc(u.note)}</p></div>`:"";
+  return`<div class="card" data-id="${u.id}" data-st="${u.status}" data-s="${esc(hay)}" data-sf="${sh?.from||""}" data-se="${sh?.to||""}" data-since="${u.since||0}" data-end="${u.endAt||0}" style="--c:var(--${u.status})"><span class="grip" title="Húzd az áthelyezéshez">⠿</span>
+  <div class="hd"><h3>${esc(cs?cs.name:"törölt hívónév")}</h3><span class="badge">${ST[u.status].toUpperCase()}</span></div>
+  <div class="sub">${st} // ${esc(u.code)} // ${esc(S.users?.find(x=>x.id===u.owner_id)?.name||u.owner_name||"") } // <span class="el" title="Ennyi ideje van ebben a státuszban">00:00</span></div><div class="left"></div>
+  <div class="g2">${who(L,"Járőrvezető")}${who(P,"Járőrtárs")}</div>
+  <div class="g2" style="padding-top:0;border:0"><div><span class="lb">Szolgálati gépkocsi</span><b>${car?esc(car.plate):"—"}</b></div><div><span class="lb">Szolgálati idő</span><b>${st}</b></div></div>
+  ${zone}<span class="lb">Járőri visszajelentés</span><textarea placeholder="Járőr visszajelentése...">${esc(u.report)}</textarea>
+  <button class="lnk" data-act="report">Visszajelentés mentése</button><button class="lnk" data-act="statusHistory">STÁTUSZTÖRTÉNET</button>
+  <div class="ctl"><select data-act="status">${Object.entries(ST).map(([k,v])=>`<option value="${k}"${k===u.status?" selected":""}>${v}</option>`).join("")}</select><button class="ghost" data-act="editunit">SZERKESZTÉS</button><button class="ghost" data-act="archunit" title="Egység archiválása">⇩ ARCHÍV</button><button class="x" data-act="delunit" title="Egység törlése">×</button></div></div>`;
+}
+function sortable(box){
+  if(!box)return;let d=null;
+  box.addEventListener("mousedown",e=>{const g=e.target.closest(".grip");if(g)g.closest(".card").draggable=true});
+  box.addEventListener("dragstart",e=>{const c=e.target.closest?.(".card");if(!c||!c.draggable)return;d=c;dragging=true;e.dataTransfer.setData("text/plain","u");setTimeout(()=>c.classList.add("drag"))});
+  box.addEventListener("dragover",e=>{if(!d)return;e.preventDefault();const t=e.target.closest(".card");if(t&&t!==d){const r=t.getBoundingClientRect();box.insertBefore(d,e.clientX>r.left+r.width/2?t.nextSibling:t)}});
+  box.addEventListener("dragend",async()=>{if(!d)return;d.classList.remove("drag");d.draggable=false;d=null;dragging=false;
+    const ids=[...box.querySelectorAll(".card")].map(c=>c.dataset.id);S.units.sort((a,b)=>ids.indexOf(a.id)-ids.indexOf(b.id));await api("POST","reorder/units",ids)});
+}
+function unitForm(u){
+  const need=[["callsigns","hívónév"],["officers","járőr"],["shifts","szolgálati idő"],["cars","szolgálati gépkocsi"]].filter(([c])=>!S[c].length);
+  if(need.length||S.officers.length<2)return toast("Előbb hozd létre az Adminisztráció oldalon: "+(need.map(n=>n[1]).join(", ")||"legalább két járőrt")+".");
+  const o=c=>S[c].filter(x=>c!=="cars"||x.state!=="Szervizben").map(x=>[x.id,c==="officers"?`${x.name} (${x.rank})`:c==="cars"?x.plate:c==="shifts"?`${x.from}-${x.to}`:x.name]);
+  form(u?"Egység szerkesztése":"Új egység",[{k:"callsign",l:"Hívónév",type:"select",opts:o("callsigns")},{k:"leader",l:"Járőrvezető",type:"select",opts:o("officers")},{k:"partner",l:"Járőrtárs",type:"select",opts:o("officers")},{k:"shift",l:"Szolgálati idő",type:"select",opts:o("shifts")},{k:"car",l:"Szolgálati gépkocsi",type:"select",opts:o("cars")},{k:"region_id",l:"Régió",type:"select",req:1,opts:[["","— válassz régiót —"],...(S.regions||[]).map(r=>[r.id,r.name])] }],u||{},
+    async v=>{if(v.leader===v.partner)return"A járőrvezető és a járőrtárs nem lehet ugyanaz a személy.";
+      const busy=S.units.find(x=>x.id!==u?.id&&[x.leader,x.partner].some(p=>[v.leader,v.partner].includes(p)));
+      if(busy)return"Egy kiválasztott járőr már másik egységben szolgál.";
+      u?await api("PUT","units/"+u.id,v):await api("POST","units",v)});
+}
+function tick(){
+  tickCards();
+  const c=$("#clk");if(c)c.textContent=new Date().toLocaleDateString("hu-HU")+" · "+new Date().toLocaleTimeString("hu-HU")+"  |  CSOMÓPONT 01";
+  document.querySelectorAll(".cd").forEach(e=>{const r=Math.max(0,+e.dataset.end-(Date.now()+off));
+    e.textContent=String(Math.floor(r/6e4)).padStart(2,"0")+":"+String(Math.floor(r/1e3)%60).padStart(2,"0");
+    if(r<=0&&Date.now()-lastExp>3000){lastExp=Date.now();load(true)}});
+}
+
+/* ---------- telefonkönyv ---------- */
+function viewPB(){
+  if(pbF&&!by("folders",pbF))pbF=null;
+  const path=[];for(let f=pbF;f;){const x=by("folders",f);if(!x)break;path.unshift(x);f=x.parent}
+  const fo=S.folders.filter(x=>(x.parent||null)===pbF),co=S.contacts.filter(x=>(x.folder||null)===pbF);
+  $("#view").innerHTML=`<div class="top"><div><div class="eb">DISZPÉCSER / KAPCSOLATOK</div><h1>TELEFONKÖNYV</h1></div><div><button class="ghost" data-act="newfolder" style="padding:14px 18px">+ ÚJ MAPPA</button> <button class="pri" data-act="newcontact">+ ÚJ NÉVJEGY</button></div></div>
+  <div class="crumbs"><button class="crumb" data-act="pbnav" data-open="">▤ Telefonkönyv</button>${path.map(p=>`<span>›</span><button class="crumb" data-act="pbnav" data-open="${p.id}">${esc(p.name)}</button>`).join("")}</div>
+  <div class="hint" style="margin-bottom:12px">DUPLA KATTINTÁS: MAPPA MEGNYITÁSA · HÚZZ MAPPÁRA VAGY AZ ÚTVONALRA AZ ÁTHELYEZÉSHEZ</div>
+  <div class="grid">${fo.map(f=>`<div class="tile folder" draggable="true" data-t="folders" data-id="${f.id}" data-drop="${f.id}" data-open="${f.id}"><div class="ic">▤</div><b>${esc(f.name)}</b><small>${S.folders.filter(x=>x.parent===f.id).length} mappa · ${S.contacts.filter(x=>x.folder===f.id).length} névjegy</small><div class="acts"><button data-act="editf" title="Szerkesztés">✎</button><button data-act="delf" title="Törlés">×</button></div></div>`).join("")}
+  ${co.map(c=>`<div class="tile" draggable="true" data-t="contacts" data-id="${c.id}"><div class="av">${esc(initials(c.name))}</div><b>${esc(c.name)}</b><small>${esc(c.phone)}</small><small>${esc(c.email)}</small><small>${esc(c.note)}</small><div class="acts"><button data-act="editc" title="Szerkesztés">✎</button><button data-act="delc" title="Törlés">×</button></div></div>`).join("")}</div>
+  ${fo.length+co.length?"":'<div class="empty">Ez a mappa üres.</div>'}`;
+  const v=$("#view");let cur=null;
+  v.ondragstart=e=>{const t=e.target.closest?.(".tile");if(!t)return;cur={t:t.dataset.t,id:t.dataset.id};dragging=true;e.dataTransfer.setData("text/plain",t.dataset.id);setTimeout(()=>t.classList.add("dr"))};
+  v.ondragend=()=>{cur=null;dragging=false;document.querySelectorAll(".dr,.over").forEach(x=>x.classList.remove("dr","over"))};
+  v.ondragover=e=>{const t=e.target.closest("[data-drop]");document.querySelectorAll(".over").forEach(x=>x.classList.remove("over"));if(t&&cur&&t.dataset.id!==cur.id){e.preventDefault();t.classList.add("over")}};
+  v.ondrop=async e=>{const t=e.target.closest("[data-drop]");if(!t||!cur)return;e.preventDefault();const to=t.dataset.drop||null,c=cur;cur=null;dragging=false;
+    if(c.t==="folders"){for(let f=to;f;f=by("folders",f)?.parent)if(f===c.id)return toast("Mappa nem helyezhető önmagába vagy almappájába.")}
+    await api("PUT",c.t+"/"+c.id,c.t==="folders"?{parent:to}:{folder:to});load(true)};
+}
+const FF=[{k:"name",l:"Mappa neve",req:1}],CF=[{k:"name",l:"Név",req:1},{k:"phone",l:"Telefonszám",req:1},{k:"email",l:"E-mail"},{k:"note",l:"Megjegyzés",type:"area"}];
+
+/* ---------- admin ---------- */
+const ADM={
+ ranks:{t:"Rendfokozatok",f:()=>[{k:"name",l:"Rendfokozat megnevezése",req:1}],row:r=>`<b>${esc(r.name)}</b>`},
+ regions:{t:"Régiók",f:()=>[{k:"name",l:"Régió neve",req:1}],row:r=>`<b>▰ ${esc(r.name)}</b><i>Egységek: ${S.units.filter(u=>u.region_id===r.id).length}</i>`},
+ officers:{t:"Járőrök",f:()=>[{k:"name",l:"Név",req:1},{k:"rank",l:"Rendfokozat",type:"select",opts:RANKS.map(r=>[r,r])},{k:"badge",l:"Szolgálati szám"},{k:"dept",l:"Osztály / alosztály",type:"select",opts:[["","— nincs —"],...deptOpts()]},{k:"perms",l:"Engedélyek",type:"checks",opts:PERMS}],
+   row:o=>`<b>${esc(o.name)}</b><i>${esc(o.rank)}${o.badge?" · "+esc(o.badge):""}</i>${o.perms.map(p=>`<span class="tag">${esc(p)}</span>`).join("")}${o.dept&&by("departments",o.dept)?`<span class="tag dep">${esc(deptPath(o.dept))}</span>`:""}`},
+ cars:{t:"Szolgálati gépkocsik",f:()=>[{k:"plate",l:"Rendszám",req:1},{k:"fid",l:"Belső azonosító"},{k:"model",l:"Típus / modell"},{k:"state",l:"Állapot",type:"select",opts:[["Szolgálatban","Szolgálatban"],["Szervizben","Szervizben"]]}],row:c=>`<b>${esc(c.plate)}</b><i>${esc([c.fid,c.model].filter(Boolean).join(" · "))}</i><span class="tag${c.state==="Szervizben"?" dep":""}">${esc(c.state||"Szolgálatban")}</span>`},
+ shifts:{t:"Szolgálati idők",f:()=>[{k:"from",l:"Mettől",type:"time",req:1},{k:"to",l:"Meddig",type:"time",req:1}],row:s=>`<b>${esc(s.from)}-${esc(s.to)}</b>`},
+ callsigns:{t:"Hívónevek",f:()=>[{k:"name",l:"Hívónév",req:1}],row:c=>`<b>${esc(c.name)}</b>`},
+ departments:{t:"Osztályok",add:"Új osztály / alosztály",f:id=>[{k:"name",l:"Megnevezés",req:1},{k:"parent",l:"Tartozik ide (üres = főosztály)",type:"select",opts:[["","— főosztály —"],...S.departments.filter(d=>!d.parent&&d.id!==id).map(d=>[d.id,d.name])]}],row:d=>d.parent?`<span class="sub2"></span>↳ <b>${esc(d.name)}</b><i>alosztály</i>`:`<b>${esc(d.name)}</b><i>osztály</i>`}
+};
+function viewAdmin(){
+  const lst=c=>(c==="departments"?deptOpts().map(([id])=>by(c,id)):S[c]).map(x=>`<div class="lr"><div class="rm">${ADM[c].row(x)}</div><button class="ghost" data-act="aedit" data-c="${c}" data-id="${x.id}">SZERKESZTÉS</button><button class="x" data-act="adel" data-c="${c}" data-id="${x.id}" title="Törlés">×</button></div>`).join("")||'<div class="empty">Még nincs elem ebben a listában.</div>';
+  const sel=(n,o)=>`<select name="${n}">${o.map(([a,b])=>`<option value="${esc(a)}">${esc(b)}</option>`).join("")}</select>`;
+  const mod=(eb,t,form,c)=>`<section class="mod"><div class="eb">${eb}</div><h2>${t}</h2>${form}<div class="ll">${lst(c)}</div></section>`;
+  $("#view").innerHTML=`<div class="top"><div><div class="eb">BRFK TIK / BEÁLLÍTÁSOK</div><h1>ADMINISZTRÁCIÓ</h1></div><div class="clock" id="clk"></div></div><div class="mods">`
+  +mod("TÖRZSADAT MODUL","HÍVÓNEVEK",`<form class="inl" data-f="callsigns"><input name="name" placeholder="Pl. Józsefváros-121" required><button class="pri">HOZZÁADÁS</button></form>`,"callsigns")
+  +mod("TÖRZSADAT MODUL","SZOLGÁLATI IDŐK",`<form class="inl" data-f="shifts"><input type="time" name="from" required title="Mettől"><input type="time" name="to" required title="Meddig"><button class="pri">HOZZÁADÁS</button></form>`,"shifts")
+  +mod("SZEMÉLYI TÖRZSADAT","JÁRŐRÖK KEZELÉSE",`<form class="stk" data-f="officers"><input name="name" placeholder="Teljes név" required>${sel("rank",RANKS.map(r=>[r,r]))}<input name="badge" placeholder="Szolgálati szám">${sel("dept",[["","Osztály / alosztály: nincs"],...deptOpts()])}<div class="perm"><span class="lb" style="width:100%;color:var(--ac)">Képesítések / jogosultságok</span>${PERMS.map(p=>`<label class="chk"><input type="checkbox" name="perms" value="${p}">${p}</label>`).join("")}</div><button class="pri">JÁRŐR FELVÉTELE</button></form>`,"officers")
+  +mod("JÁRMŰPARK MODUL","SZOLGÁLATI GÉPKOCSIK KEZELÉSE",`<form class="stk" data-f="cars"><input name="fid" placeholder="Belső azonosító / R-1234"><input name="plate" placeholder="Rendszám" required><input name="model" placeholder="Típus / modell">${sel("state",[["Szolgálatban","Szolgálatban"],["Szervizben","Szervizben"]])}<button class="pri">GÉPKOCSI FELVÉTELE</button></form>`,"cars")
+  +mod("SZERVEZETI MODUL","OSZTÁLYOK / ALOSZTÁLYOK",`<form class="inl" data-f="departments"><input name="name" placeholder="Osztály vagy alosztály neve" required>${sel("parent",[["","— főosztály —"],...S.departments.filter(d=>!d.parent).map(d=>[d.id,d.name])])}<button class="pri">HOZZÁADÁS</button></form>`,"departments")
+  +mod("SZEMÉLYI TÖRZSDAT","RENDFOKOZATOK KEZELÉSE",`<form class="inl" data-f="ranks"><input name="name" placeholder="Új rendfokozat" required><button class="pri">RENDFOKOZAT HOZZÁADÁSA</button></form>`,"ranks")
+  +mod("TERÜLETI MODUL","RÉGIÓK KEZELÉSE",`<form class="inl" data-f="regions"><input name="name" placeholder="Új régió neve" required><button class="pri">RÉGIÓ LÉTREHOZÁSA</button></form>`,"regions")
+  +`</div>`;tick();
+}
+document.addEventListener("submit",async e=>{const f=e.target.closest("form[data-f]");if(!f)return;e.preventDefault();
+  const fd=new FormData(f),o={};for(const k of new Set(fd.keys()))o[k]=k==="perms"?fd.getAll(k):fd.get(k).trim();
+  if(f.dataset.f==="officers")o.perms=o.perms||[];if(f.dataset.f==="departments"&&!o.parent)o.parent=null;
+  const res=await api("POST",f.dataset.f,o);if(res?.error){toast(res.error);return}load(true)});
+function adminForm(x){
+  const A=ADM[tab];form((x?"Szerkesztés: ":"Új: ")+A.t.toLowerCase(),A.f(x?.id),x||{},async v=>{
+    if(tab==="officers"&&!v.dept)v.dept="";if(tab==="departments"&&!v.parent)v.parent=null;
+    const res=x?await api("PUT",tab+"/"+x.id,v):await api("POST",tab,v);return res?.error||null});
+}
+
+/* ---------- szűrés, időzítők, jegyzetek ---------- */
+function applyF(){document.querySelectorAll(".chip[data-act=flt]").forEach(b=>b.classList.toggle("on",b.dataset.k===flt));
+  const qq=q.toLowerCase();document.querySelectorAll("#cards .card").forEach(c=>c.hidden=!((flt==="all"||c.dataset.st===flt)&&c.dataset.s.includes(qq)))}
+function tickCards(){
+  const nw=Date.now()+off;
+  document.querySelectorAll("#cards .card").forEach(c=>{
+    const s=+c.dataset.since,e=c.querySelector(".el");
+    if(e&&s){const r=Math.max(0,nw-s)/1e3|0;e.textContent=(r>=3600?Math.floor(r/3600)+":":"")+String(Math.floor(r/60)%60).padStart(2,"0")+":"+String(r%60).padStart(2,"0")}
+    const l=c.querySelector(".left"),en=+c.dataset.end;
+    if(l&&en){const m=Math.round((en-nw)/6e4);l.className="left"+(m<=0?" bad":m<=30?" warn":"");
+      l.textContent=m<=0?"Szolgálati idő lejárt – archiválás…":"Archiválásig hátra: "+(m>=60?Math.floor(m/60)+" ó ":"")+m%60+" p";
+      if(en<=nw&&Date.now()-lastExp>3000){lastExp=Date.now();load(true)}}
+  });
+}
+function viewNotes(){
+  const kinds={all:"Minden esemény",note:"Jegyzetek",status:"Státuszváltások",report:"Visszajelentések"};
+  const L=[...S.log].reverse().filter(l=>nf==="all"||l.kind===nf);
+  const names=[...new Set(S.units.map(u=>by("callsigns",u.callsign)?.name||u.code))];
+  $("#view").innerHTML=`<div class="top"><div><div class="eb">BRFK TIK / NAPLÓ</div><h1>JEGYZETEK ÉS ESEMÉNYNAPLÓ</h1></div><div class="clock">${S.log.length} BEJEGYZÉS</div></div>
+  <div class="note-in"><select id="nu"><option value="">Általános jegyzet</option>${names.map(n=>`<option>${esc(n)}</option>`).join("")}</select><textarea id="nt" placeholder="Jegyzet, bejelentés, átadás-átvétel…">${esc(draft)}</textarea><button class="pri" data-act="addnote">JEGYZET RÖGZÍTÉSE</button></div>
+  <div class="bar">${Object.entries(kinds).map(([k,v])=>`<button class="chip${k===nf?" on":""}" data-act="nflt" data-k="${k}">${v}</button>`).join("")}</div>
+  ${L.map(l=>`<div class="ev ${l.kind}"><time>${new Date(l.ts).toLocaleString("hu-HU",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"})}</time><b>${esc(l.unit||"Általános")}</b><span>${esc(l.text)}</span><small style="color:var(--ac)">${esc(l.actor||"Rendszer")}</small><button class="x" data-act="delnote" data-id="${l.id}" title="Bejegyzés törlése">×</button></div>`).join("")||'<div class="empty">Nincs megjeleníthető bejegyzés.</div>'}`;
+}
+document.addEventListener("input",e=>{if(e.target.id==="q"){q=e.target.value;applyF()}if(e.target.id==="nt")draft=e.target.value});
+
+function viewArchive(){
+  const A=[...S.archive].sort((a,b)=>b.ts-a.ts),dates=[...new Set(A.map(a=>a.date))];
+  if(arF&&!dates.includes(arF))arF=null;
+  const day=(d,o)=>new Date(d+"T12:00:00").toLocaleDateString("hu-HU",o),hm=(t,s)=>new Date(t).toLocaleTimeString("hu-HU",{hour:"2-digit",minute:"2-digit",...(s?{second:"2-digit"}:{})});
+  const per=(o,t)=>`<div><span class="lb">${t}</span><b>${esc(o.name)}</b><i>${esc(o.rank)}</i><div class="tags">${o.perms.map(p=>`<span class="tag">${esc(p)}</span>`).join("")}</div></div>`;
+  const entry=a=>`<details class="arc"><summary><b>${esc(a.unitName)}</b><span class="badge${a.reason==="Kézi archiválás"?" man":""}">${esc(a.reason.toUpperCase())}</span><span>${esc(a.shift)}</span><span>${esc(a.leader.name)} · ${esc(a.partner.name)}</span><span>${esc(a.car)}</span><time>${hm(a.ts)}</time></summary>
+    <div class="ad"><div class="g2">${per(a.leader,"Járőrvezető")}${per(a.partner,"Járőrtárs")}</div>
+    <div class="g2"><div><span class="lb">Szolgálati gépkocsi</span><b>${esc(a.car)}</b></div><div><span class="lb">Utolsó státusz</span><b>${ST[a.status]}</b>${a.loc||a.note?`<i>${esc([a.loc,a.note].filter(Boolean).join(" – "))}</i>`:""}</div></div>
+    ${a.report?`<span class="lb">Utolsó visszajelentés</span><p>${esc(a.report)}</p>`:""}
+    <span class="lb">Események</span>${a.events.map(e=>`<div class="evl"><time>${hm(e.ts,1)}</time>${esc(e.text)} <small style="color:var(--ac)">— ${esc(e.actor||"Rendszer")}</small></div>`).join("")||"<i>Nincs rögzített esemény.</i>"}
+    <div class="btns"><button class="ghost" data-act="pdfarch" data-id="${a.id}">PDF MENTÉS</button><button class="ghost" data-act="arest" data-id="${a.id}">VISSZAÁLLÍTÁS A FŐOLDALRA</button><button class="x" data-act="arcdel" data-id="${a.id}" title="Törlés" style="height:38px">×</button></div></div></details>`;
+  $("#view").innerHTML=`<div class="top"><div><div class="eb">BRFK TIK / ARCHÍVUM</div><h1>ARCHÍVUM</h1></div><div class="clock">${A.length} ARCHIVÁLT EGYSÉG</div></div>
+  <div class="crumbs"><span class="crumb" data-act="aopen" data-d="">▣ Archívum</span>${arF?`<span>›</span><span class="crumb">${arF.replaceAll("-",". ")}.</span>`:""}</div>
+  <div class="hint" style="margin-bottom:12px">${arF?"KATTINTS EGY EGYSÉGRE A RÉSZLETEKÉRT":"A LEJÁRT SZOLGÁLATI IDEJŰ EGYSÉGEK ITT, NAPOK SZERINTI MAPPÁKBA KERÜLNEK · DUPLA KATTINTÁS: MEGNYITÁS"}</div>
+  ${arF?A.filter(a=>a.date===arF).map(entry).join(""):`<div class="grid">${dates.map(d=>`<div class="tile folder" data-ad="${d}"><div class="ic">▣</div><b>${d.replaceAll("-",". ")}.</b><small>${day(d,{weekday:"long"})}</small><small>${A.filter(a=>a.date===d).length} egység</small><div class="acts"><button data-act="adelf" data-d="${d}" title="Mappa törlése">×</button></div></div>`).join("")}</div>${dates.length?"":'<div class="empty">Az archívum üres. Ide kerülnek a lejárt szolgálati idejű vagy kézzel archivált egységek.</div>'}`}`;
+}
+document.addEventListener("dblclick",e=>{const t=e.target.closest("[data-ad]");if(t&&!e.target.closest(".acts")){arF=t.dataset.ad;render()}});
+
+/* ---------- vezérlés ---------- */
+function render(){
+  document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.dataset.p===page));
+  ({main:viewMain,all:viewAllUnits,pb:viewPB,notes:viewNotes,arch:viewArchive,admin:viewAdmin})[page]();
+}
+document.querySelectorAll("nav a").forEach(a=>a.onclick=()=>{page=a.dataset.p;render()});
+document.addEventListener("click",async e=>{if(e.target.id==="logout"){await authRequest("logout",{});location.reload()}});
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("[data-act]");if(!b||b.tagName==="SELECT")return;
+  const act=b.dataset.act,card=b.closest(".card"),tile=b.closest(".tile"),u=card&&by("units",card.dataset.id);
+  if(act==="newunit")unitForm();
+  else if(act==="editunit")unitForm(u);
+  else if(act==="delunit"){if(confirm("Biztosan törlöd ezt az egységet?")){await api("DELETE","units/"+u.id);load(true)}}
+  else if(act==="report"){await api("PUT","units/"+u.id,{report:card.querySelector("textarea").value});toast2(b)}
+  else if(act==="statusHistory"){const hist=u.status_history||[];alert("STÁTUSZTÖRTÉNET — "+(by("callsigns",u.callsign)?.name||u.code)+"\\n\\n"+hist.slice().reverse().map(x=>new Date(x.at).toLocaleString("hu-HU")+" | "+(ST[x.status]||x.status)+" | "+(x.actor||"—")+(x.details?" | "+x.details:"")).join("\\n")||"Nincs előzmény")}
+  else if(act==="archunit"){if(confirm("Archiválod ezt az egységet? Kikerül a főoldalról, az Archívumban megtalálod.")){await api("POST","units/"+u.id+"/archive");load(true)}}
+  else if(act==="note")noteForm(u,u.status);
+  else if(act==="pbnav"){pbF=b.dataset.open||null;render()}
+  else if(act==="regionopen"){allRegion=b.dataset.id;allUnit=null;render()}
+  else if(act==="regionback"){allRegion=null;allUnit=null;render()}
+  else if(act==="unitopen"){allUnit=b.dataset.id;render()}
+  else if(act==="unitback"){allUnit=null;render()}
+  else if(act==="aopen"){arF=b.dataset.d||null;render()}
+  else if(act==="pdfarch"){window.location.href="/api/archive/"+b.dataset.id+"/pdf"}
+  else if(act==="arest"){const r=await api("POST","archive/"+b.dataset.id+"/restore");if(r.error)toast(r.error);else{toast("Az egység visszakerült a főoldalra.");load(true)}}
+  else if(act==="arcdel"){if(confirm("Véglegesen törlöd ezt az archív bejegyzést?")){await api("DELETE","archive/"+b.dataset.id);load(true)}}
+  else if(act==="adelf"){if(confirm("A teljes nap archívuma véglegesen törlődik. Folytatod?")){for(const a of S.archive.filter(a=>a.date===b.dataset.d))await api("DELETE","archive/"+a.id);load(true)}}
+  else if(act==="newfolder")form("Új mappa",FF,{},v=>api("POST","folders",{...v,parent:pbF}).then(()=>0));
+  else if(act==="newcontact")form("Új névjegy",CF,{},v=>api("POST","contacts",{...v,folder:pbF}).then(()=>0));
+  else if(act==="editf"){const f=by("folders",tile.dataset.id);form("Mappa szerkesztése",FF,f,v=>api("PUT","folders/"+f.id,v).then(()=>0))}
+  else if(act==="editc"){const c=by("contacts",tile.dataset.id);form("Névjegy szerkesztése",CF,c,v=>api("PUT","contacts/"+c.id,v).then(()=>0))}
+  else if(act==="delf"){if(confirm("A mappa a tartalmával (almappák, névjegyek) együtt törlődik. Folytatod?")){await api("DELETE","folders/"+tile.dataset.id);load(true)}}
+  else if(act==="delc"){if(confirm("Biztosan törlöd ezt a névjegyet?")){await api("DELETE","contacts/"+tile.dataset.id);load(true)}}
+  else if(act==="tab"){tab=b.dataset.k;render()}
+  else if(act==="flt"){flt=b.dataset.k;applyF()}
+  else if(act==="nflt"){nf=b.dataset.k;render()}
+  else if(act==="addnote"){const t=$("#nt").value.trim();if(!t)return toast("Írd be a jegyzet szövegét.");await api("POST","log",{unit:$("#nu").value,text:t});draft="";load(true)}
+  else if(act==="delnote"){if(confirm("Biztosan törlöd ezt a naplóbejegyzést? A művelet nem visszavonható.")){await api("DELETE","log/"+b.dataset.id);load(true)}}
+  else if(act==="aadd")adminForm();
+  else if(act==="aedit"){tab=b.dataset.c;adminForm(by(tab,b.dataset.id))}
+  else if(act==="adel"){if(confirm("Biztosan törlöd?"+(b.dataset.c==="departments"?" Az alosztályok is törlődnek.":""))){const r=await api("DELETE",b.dataset.c+"/"+b.dataset.id);if(r?.error)toast(r.error);else load(true)}}
+});
+function toast2(b){const o=b.textContent;b.textContent="✓ Mentve";setTimeout(()=>b.textContent=o,1200)}
+function noteForm(u,st){const ez=st==="intezkedik";form(ez?"Intézkedés adatai":"Egyéb feladat",[...(ez?[{k:"loc",l:"Helyszín (kerület, utca)",req:1}]:[]),{k:"note",l:ez?"Esemény / feladat rövid leírása":"Mi az egyéb feladat?",type:"area",req:ez?0:1}],{loc:u.loc,note:u.note},v=>api("PUT","units/"+u.id,{status:st,loc:v.loc||"",note:v.note}).then(()=>0),()=>load(true))}
+document.addEventListener("change",async e=>{
+  const s=e.target.closest('select[data-act="status"]');if(!s)return;
+  const u=by("units",s.closest(".card").dataset.id);
+  if(s.value==="egyeb"||s.value==="intezkedik")return noteForm(u,s.value);
+  if(s.value==="szuneten"&&!confirm("Az egység szünetre megy (45 perc). Mehet?"))return load(true);
+  await api("PUT","units/"+u.id,{status:s.value});load(true);
+});
+document.addEventListener("dblclick",e=>{const t=e.target.closest("[data-open]");if(t&&!e.target.closest(".acts")){pbF=t.dataset.open||null;render()}
+  const c=e.target.closest(".tile[data-t=contacts]");if(c&&!e.target.closest(".acts"))c.querySelector("[data-act=editc]").click()});
+async function startApp(){
+ try{const r=await fetch("/api/auth/me"),a=await r.json();if(!a.authenticated){const d=await fetch("/api/public/ranks").then(x=>x.json());RANKS=(d||[]).map(x=>typeof x==="string"?x:x.name).filter(Boolean);authView("login");return;}ME=a.user;
+ const r2=await fetch("/api/state");S=await r2.json();RANKS=(S.ranks||[]).map(x=>typeof x==="string"?x:x.name);S.users=S.users||[];
+ const mn=document.querySelector("#meName");if(mn)mn.textContent=ME.name;const mm=document.querySelector("#meMeta");if(mm)mm.textContent=ME.rank+" · "+ME.department;
+ render();off=S.now-Date.now();setInterval(()=>tick(),1000);setInterval(()=>load(false),5000);
+ }catch(e){authView("login",e.message)}
+}
+startApp();
+</script>
+</body>
+</html>

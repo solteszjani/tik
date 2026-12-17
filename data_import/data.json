@@ -1,0 +1,1338 @@
+{
+ "officers": [
+  {
+   "name": "Bucsi István",
+   "rank": "r. törm.",
+   "badge": "",
+   "dept": "af3401eb",
+   "perms": [
+    "Ügyintézői"
+   ],
+   "id": "b936bb7a"
+  },
+  {
+   "name": "Bustye Ádám",
+   "rank": "r. őrm.",
+   "badge": "",
+   "dept": "af3401eb",
+   "perms": [
+    "Ügyintézői",
+    "Taser"
+   ],
+   "id": "bee528cf"
+  },
+  {
+   "name": "Bárány László",
+   "rank": "r. őrm.",
+   "badge": "",
+   "dept": "af3401eb",
+   "perms": [],
+   "id": "19c684bb"
+  },
+  {
+   "name": "Csernák Martin",
+   "rank": "r. őrm.",
+   "badge": "",
+   "dept": "61af2f61",
+   "perms": [
+    "Ügyintézői",
+    "Police Medic"
+   ],
+   "id": "7f40fe0d"
+  },
+  {
+   "name": "Csicsely Krisztián",
+   "rank": "r. őrm.",
+   "badge": "",
+   "dept": "af3401eb",
+   "perms": [
+    "Ügyintézői"
+   ],
+   "id": "18d8d0d3"
+  },
+  {
+   "name": "Váradi Dominik",
+   "rank": "r. őrm.",
+   "badge": "",
+   "dept": "af3401eb",
+   "perms": [
+    "Ügyintézői"
+   ],
+   "id": "2feda20d"
+  },
+  {
+   "name": "Tar Dávid",
+   "rank": "r. ftörm.",
+   "badge": "",
+   "dept": "1b15b710",
+   "perms": [
+    "Ügyintézői",
+    "Bombakutató"
+   ],
+   "id": "06405ddc"
+  },
+  {
+   "name": "Dókus Marcell",
+   "rank": "r. őrm.",
+   "badge": "",
+   "dept": "af3401eb",
+   "perms": [
+    "Ügyintézői"
+   ],
+   "id": "e968117e"
+  },
+  {
+   "name": "Fabu Ferenc",
+   "rank": "r. zls.",
+   "badge": "",
+   "dept": "1b15b710",
+   "perms": [],
+   "id": "db056642"
+  },
+  {
+   "name": "Gerzsei Alexandra",
+   "rank": "r. őrm.",
+   "badge": "",
+   "dept": "af3401eb",
+   "perms": [
+    "Ügyintézői"
+   ],
+   "id": "8776f34b"
+  },
+  {
+   "name": "Godina Kitti",
+   "rank": "r. őrm.",
+   "badge": "",
+   "dept": "af3401eb",
+   "perms": [],
+   "id": "824712a1"
+  },
+  {
+   "name": "Kiss Krisztián",
+   "rank": "r. őrm.",
+   "badge": "",
+   "dept": "af3401eb",
+   "perms": [
+    "Ügyintézői"
+   ],
+   "id": "26163da5"
+  },
+  {
+   "name": "Varga Klaudia",
+   "rank": "r. őrm.",
+   "badge": "",
+   "dept": "639a5678",
+   "perms": [],
+   "id": "8399664a"
+  },
+  {
+   "name": "Kocsis Bence",
+   "rank": "r. őrm.",
+   "badge": "",
+   "dept": "639a5678",
+   "perms": [
+    "Ügyintézői",
+    "Taser"
+   ],
+   "id": "5a681d8c"
+  },
+  {
+   "name": "Kovács Ádám",
+   "rank": "r. őrm.",
+   "badge": "",
+   "dept": "af3401eb",
+   "perms": [
+    "Ügyintézői",
+    "Police Medic",
+    "Taser"
+   ],
+   "id": "0074610c"
+  },
+  {
+   "name": "Horvéth Kristóf",
+   "rank": "r. törm.",
+   "badge": "",
+   "dept": "af3401eb",
+   "perms": [
+    "Ügyintézői"
+   ],
+   "id": "39a6a966"
+  },
+  {
+   "name": "Kántor Róbert",
+   "rank": "r. tzls.",
+   "badge": "",
+   "dept": "1b15b710",
+   "perms": [
+    "Ügyintézői"
+   ],
+   "id": "27ea895f"
+  },
+  {
+   "name": "Szabó László",
+   "rank": "r. törm.",
+   "badge": "",
+   "dept": "af3401eb",
+   "perms": [
+    "Ügyintézői"
+   ],
+   "id": "cb14cb64"
+  },
+  {
+   "name": "Mező László",
+   "rank": "r. zls.",
+   "badge": "",
+   "dept": "1b15b710",
+   "perms": [
+    "Ügyintézői"
+   ],
+   "id": "b5cbcf14"
+  },
+  {
+   "name": "Blánár Mihály",
+   "rank": "r. őrm.",
+   "badge": "",
+   "dept": "af3401eb",
+   "perms": [
+    "Ügyintézői"
+   ],
+   "id": "ea24f52f"
+  },
+  {
+   "name": "Miskolczy Richárd",
+   "rank": "r. őrm.",
+   "badge": "",
+   "dept": "af3401eb",
+   "perms": [
+    "Ügyintézői"
+   ],
+   "id": "52382575"
+  },
+  {
+   "name": "Nagy Lajos Alex",
+   "rank": "r. őrm.",
+   "badge": "",
+   "dept": "af3401eb",
+   "perms": [],
+   "id": "f71a7d49"
+  },
+  {
+   "name": "Nagy Péter",
+   "rank": "r. őrm.",
+   "badge": "",
+   "dept": "af3401eb",
+   "perms": [],
+   "id": "bbc4647c"
+  },
+  {
+   "name": "Novák Norbert",
+   "rank": "r. őrm.",
+   "badge": "",
+   "dept": "af3401eb",
+   "perms": [
+    "Ügyintézői"
+   ],
+   "id": "64ec41bf"
+  },
+  {
+   "name": "Oláh Attila",
+   "rank": "r. tzls.",
+   "badge": "",
+   "dept": "1b15b710",
+   "perms": [
+    "Ügyintézői"
+   ],
+   "id": "a0788144"
+  },
+  {
+   "name": "Oláh Dávid",
+   "rank": "r. ftörm.",
+   "badge": "",
+   "dept": "",
+   "perms": [
+    "Ügyintézői"
+   ],
+   "id": "951b25fe"
+  },
+  {
+   "name": "Petneházi Zoltán",
+   "rank": "r. tzls.",
+   "badge": "",
+   "dept": "",
+   "perms": [
+    "Ügyintézői"
+   ],
+   "id": "dee85d6f"
+  },
+  {
+   "name": "Prámer István",
+   "rank": "r. őrm.",
+   "badge": "",
+   "dept": "af3401eb",
+   "perms": [
+    "Ügyintézői"
+   ],
+   "id": "9dbee58f"
+  },
+  {
+   "name": "Bocsi Péter",
+   "rank": "r. őrm.",
+   "badge": "",
+   "dept": "af3401eb",
+   "perms": [
+    "Ügyintézői"
+   ],
+   "id": "d38deaf3"
+  },
+  {
+   "name": "Rencsevics Krisztián",
+   "rank": "r. őrm.",
+   "badge": "",
+   "dept": "af3401eb",
+   "perms": [
+    "Ügyintézői"
+   ],
+   "id": "e89f22a4"
+  },
+  {
+   "name": "Smohai Ádám",
+   "rank": "r. törm.",
+   "badge": "",
+   "dept": "639a5678",
+   "perms": [
+    "Ügyintézői",
+    "Taser"
+   ],
+   "id": "84202c27"
+  },
+  {
+   "name": "Stefkó Krisztián",
+   "rank": "r. ftörm.",
+   "badge": "",
+   "dept": "1b15b710",
+   "perms": [
+    "Ügyintézői",
+    "Police Medic",
+    "Taser"
+   ],
+   "id": "78e9901d"
+  },
+  {
+   "name": "Kiss Szabolcs",
+   "rank": "r. őrm.",
+   "badge": "",
+   "dept": "af3401eb",
+   "perms": [],
+   "id": "ac7bac95"
+  },
+  {
+   "name": "Jüngling Szabina",
+   "rank": "r. törm.",
+   "badge": "",
+   "dept": "1b15b710",
+   "perms": [
+    "Ügyintézői"
+   ],
+   "id": "a7b8568a"
+  },
+  {
+   "name": "Szászi Péter",
+   "rank": "r. őrm.",
+   "badge": "",
+   "dept": "1b15b710",
+   "perms": [],
+   "id": "963db253"
+  },
+  {
+   "name": "Takács Máté",
+   "rank": "r. őrm.",
+   "badge": "",
+   "dept": "af3401eb",
+   "perms": [
+    "Ügyintézői"
+   ],
+   "id": "53de7d7d"
+  },
+  {
+   "name": "Takács Viktor",
+   "rank": "r. őrm.",
+   "badge": "",
+   "dept": "af3401eb",
+   "perms": [],
+   "id": "48f7de39"
+  },
+  {
+   "name": "Tolnai Zoltán",
+   "rank": "r. őrm.",
+   "badge": "",
+   "dept": "af3401eb",
+   "perms": [
+    "Ügyintézői"
+   ],
+   "id": "cd5271f2"
+  },
+  {
+   "name": "Tóth Bertalan",
+   "rank": "r. őrm.",
+   "badge": "",
+   "dept": "af3401eb",
+   "perms": [
+    "Ügyintézői"
+   ],
+   "id": "8bbc89ca"
+  },
+  {
+   "name": "Váradi Szabina",
+   "rank": "r. őrm.",
+   "badge": "",
+   "dept": "af3401eb",
+   "perms": [
+    "Bombakutató"
+   ],
+   "id": "40a7f148"
+  }
+ ],
+ "cars": [
+  {
+   "plate": "PMA-818",
+   "id": "c73dc1c6"
+  },
+  {
+   "fid": "",
+   "plate": "PMB-966",
+   "model": "",
+   "state": "Szolgálatban",
+   "id": "95f6241b"
+  },
+  {
+   "fid": "",
+   "plate": "PMB-948",
+   "model": "",
+   "state": "Szolgálatban",
+   "id": "403a1e40"
+  },
+  {
+   "fid": "",
+   "plate": "RKL-348",
+   "model": "",
+   "state": "Szolgálatban",
+   "id": "5bdb5f97"
+  },
+  {
+   "fid": "",
+   "plate": "POD-408",
+   "model": "",
+   "state": "Szolgálatban",
+   "id": "0be3c294"
+  },
+  {
+   "fid": "",
+   "plate": "RTA-588",
+   "model": "",
+   "state": "Szolgálatban",
+   "id": "e8a55b94"
+  },
+  {
+   "fid": "",
+   "plate": "MZG-130",
+   "model": "",
+   "state": "Szolgálatban",
+   "id": "103fc590"
+  }
+ ],
+ "shifts": [
+  {
+   "from": "06:00",
+   "to": "18:00",
+   "id": "ae416e4a"
+  },
+  {
+   "from": "07:00",
+   "to": "19:00",
+   "id": "6f08d766"
+  },
+  {
+   "from": "08:00",
+   "to": "20:00",
+   "id": "2f82b222"
+  },
+  {
+   "from": "09:00",
+   "to": "21:00",
+   "id": "2a09d217"
+  },
+  {
+   "from": "10:00",
+   "to": "22:00",
+   "id": "f0f2dec8"
+  },
+  {
+   "from": "18:00",
+   "to": "06:00",
+   "id": "617a4d20"
+  },
+  {
+   "from": "20:00",
+   "to": "08:00",
+   "id": "5533b631"
+  }
+ ],
+ "callsigns": [
+  {
+   "name": "Józsefváros-121",
+   "id": "8cd968ac"
+  },
+  {
+   "name": "Józsefváros-122",
+   "id": "494035c9"
+  },
+  {
+   "name": "Józsefváros-123",
+   "id": "48e6214a"
+  },
+  {
+   "name": "Józsefváros-128",
+   "id": "543e3413"
+  },
+  {
+   "name": "Józsefváros-321",
+   "id": "1ad385c5"
+  },
+  {
+   "name": "Józsefváros-322",
+   "id": "5ceb551e"
+  },
+  {
+   "name": "Józsefváros-491",
+   "id": "44a84081"
+  },
+  {
+   "name": "Józsefváros-141",
+   "id": "de0ff5bf"
+  },
+  {
+   "name": "Józsefváros-142",
+   "id": "0af45d9a"
+  },
+  {
+   "name": "Józsefváros-129",
+   "id": "efa36dcd"
+  }
+ ],
+ "departments": [
+  {
+   "name": "Rendészeti Osztály",
+   "parent": null,
+   "id": "a3ae723c"
+  },
+  {
+   "name": "Járőrszolgálati Alosztály",
+   "parent": "a3ae723c",
+   "id": "af3401eb"
+  },
+  {
+   "name": "KMB",
+   "parent": "a3ae723c",
+   "id": "1b15b710"
+  },
+  {
+   "name": "Vizsgálati Osztály",
+   "parent": null,
+   "id": "639a5678"
+  },
+  {
+   "name": "Bűnügyi Osztály",
+   "parent": null,
+   "id": "61af2f61"
+  }
+ ],
+ "units": [],
+ "folders": [
+  {
+   "name": "BRFK I",
+   "parent": null,
+   "id": "1633cde4"
+  },
+  {
+   "name": "BRFK II",
+   "parent": null,
+   "id": "0c50f69e"
+  },
+  {
+   "name": "BRFK III",
+   "parent": null,
+   "id": "c86bc75e"
+  },
+  {
+   "name": "BRFK IV",
+   "parent": null,
+   "id": "d1237032"
+  },
+  {
+   "name": "BRFK V",
+   "parent": null,
+   "id": "a42bb871"
+  },
+  {
+   "name": "BRFK VI",
+   "parent": null,
+   "id": "b3e63be0"
+  },
+  {
+   "name": "BRFK VII",
+   "parent": null,
+   "id": "919a4b25"
+  },
+  {
+   "name": "BRFK VIII",
+   "parent": null,
+   "id": "e176ac92"
+  },
+  {
+   "name": "BRFK IX",
+   "parent": null,
+   "id": "a7954d27"
+  },
+  {
+   "name": "BRFK X",
+   "parent": null,
+   "id": "f0c28c01"
+  },
+  {
+   "name": "BRFK XI",
+   "parent": null,
+   "id": "837f6fff"
+  },
+  {
+   "name": "BRFK XII",
+   "parent": null,
+   "id": "17473e37"
+  },
+  {
+   "name": "BRFK XIII",
+   "parent": null,
+   "id": "b280cdb7"
+  },
+  {
+   "name": "BRFK XIV",
+   "parent": null,
+   "id": "55c647c1"
+  },
+  {
+   "name": "BRFK XV",
+   "parent": null,
+   "id": "f3d8890c"
+  },
+  {
+   "name": "BRFK XVI",
+   "parent": null,
+   "id": "2594f950"
+  },
+  {
+   "name": "BRFK XVII",
+   "parent": null,
+   "id": "5d2ea7ae"
+  },
+  {
+   "name": "BRFK XVIII",
+   "parent": null,
+   "id": "1dce8b44"
+  },
+  {
+   "name": "BRFK XIX",
+   "parent": null,
+   "id": "683921e8"
+  },
+  {
+   "name": "BRFK XX-XXIII",
+   "parent": null,
+   "id": "614f21f1"
+  },
+  {
+   "name": "BRFK XXI",
+   "parent": null,
+   "id": "cf1023fc"
+  },
+  {
+   "name": "BRFK XXII",
+   "parent": null,
+   "id": "b18b5ec1"
+  },
+  {
+   "name": "Dunai Vízirendészet",
+   "parent": null,
+   "id": "2dbe8b11"
+  },
+  {
+   "name": "BBO",
+   "parent": null,
+   "id": "69a735f8"
+  },
+  {
+   "name": "BTO",
+   "parent": null,
+   "id": "9d1cd5ee"
+  },
+  {
+   "name": "Közlekedés",
+   "parent": null,
+   "id": "7c97620c"
+  }
+ ],
+ "contacts": [
+  {
+   "name": "Szolg. Pk.",
+   "phone": "06-70/680-4470",
+   "email": "",
+   "note": "",
+   "folder": "0c50f69e",
+   "id": "e9c5b14f"
+  },
+  {
+   "name": "KCSV",
+   "phone": "06-20/460-4442",
+   "email": "",
+   "note": "",
+   "folder": "a7954d27",
+   "id": "b0527976"
+  },
+  {
+   "name": "Szolg. Pk.",
+   "phone": "06-70/680-4469",
+   "email": "",
+   "note": "",
+   "folder": "1633cde4",
+   "id": "06f23585"
+  },
+  {
+   "name": "KCSV",
+   "phone": "06-70/489-3777",
+   "email": "",
+   "note": "",
+   "folder": "1633cde4",
+   "id": "952cb1d6"
+  },
+  {
+   "name": "KCSV",
+   "phone": "06-70/198-8529",
+   "email": "",
+   "note": "",
+   "folder": "0c50f69e",
+   "id": "36cdde21"
+  },
+  {
+   "name": "Szolg. Pk.",
+   "phone": "06-70/680-4471",
+   "email": "",
+   "note": "",
+   "folder": "c86bc75e",
+   "id": "1d2025ba"
+  },
+  {
+   "name": "KCSV",
+   "phone": "06-70/198-8522",
+   "email": "",
+   "note": "",
+   "folder": "c86bc75e",
+   "id": "53e316fa"
+  },
+  {
+   "name": "KCSV",
+   "phone": "06-20/403-9010",
+   "email": "",
+   "note": "",
+   "folder": "d1237032",
+   "id": "01037a52"
+  },
+  {
+   "name": "Szolg. Pk.",
+   "phone": "06-70/680-4473",
+   "email": "",
+   "note": "",
+   "folder": "d1237032",
+   "id": "052da8e7"
+  },
+  {
+   "name": "Szolg. Pk.",
+   "phone": "06-20/938-8342",
+   "email": "",
+   "note": "",
+   "folder": "a42bb871",
+   "id": "1c51711f"
+  },
+  {
+   "name": "KCSV",
+   "phone": "06-70/489-3464",
+   "email": "",
+   "note": "",
+   "folder": "a42bb871",
+   "id": "38a0ce68"
+  },
+  {
+   "name": "Szolg. Pk.",
+   "phone": "06-70/680-4476",
+   "email": "",
+   "note": "",
+   "folder": "b3e63be0",
+   "id": "ee08eba0"
+  },
+  {
+   "name": "KCSV",
+   "phone": "06-70/372-7652",
+   "email": "",
+   "note": "",
+   "folder": "b3e63be0",
+   "id": "64529af8"
+  },
+  {
+   "name": "Szolg. Pk.",
+   "phone": "06-70/680-4477",
+   "email": "",
+   "note": "",
+   "folder": "919a4b25",
+   "id": "aa1ab967"
+  },
+  {
+   "name": "KCSV",
+   "phone": "06-70/903-1878",
+   "email": "",
+   "note": "",
+   "folder": "919a4b25",
+   "id": "f5b43b45"
+  },
+  {
+   "name": "Szolg. Pk.",
+   "phone": "06-70/680-4478",
+   "email": "",
+   "note": "",
+   "folder": "e176ac92",
+   "id": "15947ac9"
+  },
+  {
+   "name": "KCSV",
+   "phone": "06-20/533-8424",
+   "email": "",
+   "note": "",
+   "folder": "e176ac92",
+   "id": "c1f08cfe"
+  },
+  {
+   "name": "Szolg. Pk.",
+   "phone": "06-20/460-4442",
+   "email": "",
+   "note": "",
+   "folder": "a7954d27",
+   "id": "e8ca5afb"
+  },
+  {
+   "name": "KCSV",
+   "phone": "06-20/474-4970",
+   "email": "",
+   "note": "",
+   "folder": "f0c28c01",
+   "id": "b4c9183a"
+  },
+  {
+   "name": "Szolg. Pk.",
+   "phone": "06-70/680-4482",
+   "email": "",
+   "note": "",
+   "folder": "f0c28c01",
+   "id": "c30e814b"
+  },
+  {
+   "name": "KCSV",
+   "phone": "06-20/429-0939",
+   "email": "",
+   "note": "",
+   "folder": "837f6fff",
+   "id": "69920484"
+  },
+  {
+   "name": "Szolg. Pk.",
+   "phone": "06-20/565-6738",
+   "email": "",
+   "note": "",
+   "folder": "837f6fff",
+   "id": "f2eaa689"
+  },
+  {
+   "name": "KCSV",
+   "phone": "06-20/441-5646",
+   "email": "",
+   "note": "",
+   "folder": "17473e37",
+   "id": "620367e8"
+  },
+  {
+   "name": "Szolg. Pk.",
+   "phone": "06-70/902-0716",
+   "email": "",
+   "note": "",
+   "folder": "17473e37",
+   "id": "08ac7019"
+  },
+  {
+   "name": "KCSV",
+   "phone": "06-70/902-0717",
+   "email": "",
+   "note": "",
+   "folder": "b280cdb7",
+   "id": "b3f930ee"
+  },
+  {
+   "name": "Szolg. Pk.",
+   "phone": "06-20/428-8380",
+   "email": "",
+   "note": "",
+   "folder": "b280cdb7",
+   "id": "110faf62"
+  },
+  {
+   "name": "KCSV",
+   "phone": "06-70/902-1147",
+   "email": "",
+   "note": "",
+   "folder": "55c647c1",
+   "id": "c9aca12d"
+  },
+  {
+   "name": "Szolg. Pk.",
+   "phone": "06-20/580-1983",
+   "email": "",
+   "note": "",
+   "folder": "55c647c1",
+   "id": "51b3a3c6"
+  },
+  {
+   "name": "KCSV",
+   "phone": "06-70/903-1875",
+   "email": "",
+   "note": "",
+   "folder": "f3d8890c",
+   "id": "1ac7a17a"
+  },
+  {
+   "name": "Szolg. Pk.",
+   "phone": "06-70/902-1148",
+   "email": "",
+   "note": "",
+   "folder": "f3d8890c",
+   "id": "0141485a"
+  },
+  {
+   "name": "KCSV",
+   "phone": "06-70/198-8532",
+   "email": "",
+   "note": "",
+   "folder": "2594f950",
+   "id": "caca7306"
+  },
+  {
+   "name": "Szolg. Pk.",
+   "phone": "06-70/902-1149",
+   "email": "",
+   "note": "",
+   "folder": "2594f950",
+   "id": "5bfa93b2"
+  },
+  {
+   "name": "KCSV",
+   "phone": "06-70/198-8530",
+   "email": "",
+   "note": "",
+   "folder": "5d2ea7ae",
+   "id": "d75c3dc5"
+  },
+  {
+   "name": "Szolg. Pk.",
+   "phone": "06-70/902-1150",
+   "email": "",
+   "note": "",
+   "folder": "5d2ea7ae",
+   "id": "46e074bd"
+  },
+  {
+   "name": "KCSV",
+   "phone": "06-70/903-1874",
+   "email": "",
+   "note": "",
+   "folder": "1dce8b44",
+   "id": "32b87138"
+  },
+  {
+   "name": "Szolg. Pk,.",
+   "phone": "06-70/902-1151",
+   "email": "",
+   "note": "",
+   "folder": "1dce8b44",
+   "id": "a18d7fd4"
+  },
+  {
+   "name": "KCSV",
+   "phone": "06-20/550-7572",
+   "email": "",
+   "note": "",
+   "folder": "683921e8",
+   "id": "ed7d72aa"
+  },
+  {
+   "name": "Szolg. Pk.",
+   "phone": "06-20/585-1883",
+   "email": "",
+   "note": "",
+   "folder": "683921e8",
+   "id": "8c2bbc39"
+  },
+  {
+   "name": "KCSV",
+   "phone": "06-20/324-4130",
+   "email": "",
+   "note": "",
+   "folder": "614f21f1",
+   "id": "1a9671b7"
+  },
+  {
+   "name": "Szolg. Pk.",
+   "phone": "06-70/902-1159",
+   "email": "",
+   "note": "",
+   "folder": "614f21f1",
+   "id": "14a5524f"
+  },
+  {
+   "name": "Szolg. Pk.",
+   "phone": "06-70/902-1160",
+   "email": "",
+   "note": "Soroksár",
+   "folder": "614f21f1",
+   "id": "8d7865dd"
+  },
+  {
+   "name": "KCSV",
+   "phone": "06-70/198-8531",
+   "email": "",
+   "note": "",
+   "folder": "cf1023fc",
+   "id": "2e13d2c5"
+  },
+  {
+   "name": "Szolg. Pk.",
+   "phone": "06-70/902-1161",
+   "email": "",
+   "note": "",
+   "folder": "cf1023fc",
+   "id": "768e420c"
+  },
+  {
+   "name": "KCSV",
+   "phone": "06-20/943-3205",
+   "email": "",
+   "note": "",
+   "folder": "b18b5ec1",
+   "id": "6c53182a"
+  },
+  {
+   "name": "Szolg. Pk.",
+   "phone": "06-70/902-1162",
+   "email": "",
+   "note": "",
+   "folder": "b18b5ec1",
+   "id": "8884beb3"
+  },
+  {
+   "name": "Szolg. Pk.",
+   "phone": "06-70/376-9834",
+   "email": "",
+   "note": "",
+   "folder": "2dbe8b11",
+   "id": "d2c05847"
+  },
+  {
+   "name": "Térfigyelő",
+   "phone": "06-20/495-9667",
+   "email": "",
+   "note": "",
+   "folder": "e176ac92",
+   "id": "b051e39d"
+  }
+ ],
+ "seq": 7,
+ "log": [
+  {
+   "id": "6756ffc0",
+   "ts": 1797385400984,
+   "unit": "Józsefváros-121",
+   "text": "Státusz: Küldhető → Szüneten.",
+   "kind": "status",
+   "actor": "Korábbi rendszerbejegyzés"
+  },
+  {
+   "id": "5d1182bc",
+   "ts": 1797385413997,
+   "unit": "Józsefváros-121",
+   "text": "Státusz: Szüneten → Küldhető.",
+   "kind": "status",
+   "actor": "Korábbi rendszerbejegyzés"
+  },
+  {
+   "id": "00376b82",
+   "ts": 1797385529828,
+   "unit": "Józsefváros-121",
+   "text": "Archiválva: Kézi archiválás.",
+   "kind": "status",
+   "actor": "Korábbi rendszerbejegyzés"
+  },
+  {
+   "id": "f23ae661",
+   "ts": 1797385967261,
+   "unit": "Józsefváros-121",
+   "text": "Az egység szolgálatba állt (Küldhető).",
+   "kind": "status",
+   "actor": "Korábbi rendszerbejegyzés"
+  },
+  {
+   "id": "e098d1d7",
+   "ts": 1797385972031,
+   "unit": "Józsefváros-121",
+   "text": "Státusz: Küldhető → Szüneten.",
+   "kind": "status",
+   "actor": "Korábbi rendszerbejegyzés"
+  },
+  {
+   "id": "c79e3730",
+   "ts": 1797385977876,
+   "unit": "Józsefváros-121",
+   "text": "Státusz: Szüneten → Küldhető.",
+   "kind": "status",
+   "actor": "Korábbi rendszerbejegyzés"
+  },
+  {
+   "id": "3ff50ca8",
+   "ts": 1797386745137,
+   "unit": "Józsefváros-121",
+   "text": "Státusz: Küldhető → Intézkedik (Bp VIII. Ker. Dankó utca 20. – Betörés).",
+   "kind": "status",
+   "actor": "Soltész János István r. törm"
+  },
+  {
+   "id": "a1976845",
+   "ts": 1797387426324,
+   "unit": "Józsefváros-121",
+   "text": "Archiválva: Kézi archiválás.",
+   "kind": "status",
+   "actor": "Soltész János István"
+  },
+  {
+   "id": "b3b242ae",
+   "ts": 1797387443685,
+   "unit": "Józsefváros-121",
+   "text": "Az egység visszaállítva az archívumból.",
+   "kind": "status",
+   "actor": "Soltész János István"
+  },
+  {
+   "id": "27350555",
+   "ts": 1797387607473,
+   "unit": "Józsefváros-121",
+   "text": "Archiválva: Kézi archiválás.",
+   "kind": "status",
+   "actor": "Soltész János István"
+  },
+  {
+   "id": "c54722a5",
+   "ts": 1797387861323,
+   "unit": "Józsefváros-121",
+   "text": "Az egység visszaállítva az archívumból.",
+   "kind": "status",
+   "actor": "Soltész János István"
+  },
+  {
+   "id": "d938c75b",
+   "ts": 1797387874347,
+   "unit": "Józsefváros-121",
+   "text": "Státusz: Küldhető → Intézkedik (Blaha Lujza tér – Garázdaság).",
+   "kind": "status",
+   "actor": "Soltész János István"
+  },
+  {
+   "id": "326db5cc",
+   "ts": 1797387918314,
+   "unit": "Józsefváros-121",
+   "text": "Visszajelentés: Blaha: Helyszínen megjelent, nem talált ott senkit. Adatgyűjtést követően megállapítást nyert, miszerint 2 férfi keveredett szóváltásba, elhagyták a helyszínt. KCSV-el egyeztetve nem kér rendőri jelentést.",
+   "kind": "report",
+   "actor": "Soltész János István"
+  },
+  {
+   "id": "e8e3b046",
+   "ts": 1797387921754,
+   "unit": "Józsefváros-121",
+   "text": "Státusz: Intézkedik → Küldhető.",
+   "kind": "status",
+   "actor": "Soltész János István"
+  },
+  {
+   "id": "ab2513f9",
+   "ts": 1797387928067,
+   "unit": "Józsefváros-121",
+   "text": "Státusz: Küldhető → Szüneten.",
+   "kind": "status",
+   "actor": "Soltész János István"
+  },
+  {
+   "id": "9e1a6f9d",
+   "ts": 1797387944573,
+   "unit": "Józsefváros-121",
+   "text": "Státusz: Szüneten → Küldhető.",
+   "kind": "status",
+   "actor": "Soltész János István"
+  },
+  {
+   "id": "9877c37c",
+   "ts": 1797387947186,
+   "unit": "Józsefváros-121",
+   "text": "Archiválva: Kézi archiválás.",
+   "kind": "status",
+   "actor": "Soltész János István"
+  },
+  {
+   "id": "68f6a53b",
+   "ts": 1797388350086,
+   "unit": "Józsefváros-121",
+   "text": "Az egység szolgálatba állt (Küldhető).",
+   "kind": "status",
+   "actor": "Soltész János István"
+  },
+  {
+   "id": "f4cbd516",
+   "ts": 1797388421627,
+   "unit": "Józsefváros-121",
+   "text": "Az egység kikerült a szolgálatból (törölve).",
+   "kind": "status",
+   "actor": "Soltész János István"
+  },
+  {
+   "id": "1aaa11bc",
+   "ts": 1797406490003,
+   "unit": "Józsefváros-121",
+   "text": "Az egység szolgálatba állt (Küldhető).",
+   "kind": "status",
+   "actor": "Soltész János István"
+  },
+  {
+   "id": "34b70053",
+   "ts": 1797406518627,
+   "unit": "Józsefváros-122",
+   "text": "Az egység szolgálatba állt (Küldhető).",
+   "kind": "status",
+   "actor": "Soltész János István"
+  },
+  {
+   "id": "7bbb730e",
+   "ts": 1797406703116,
+   "unit": "Józsefváros-122",
+   "text": "Az egység kikerült a szolgálatból (törölve).",
+   "kind": "status",
+   "actor": "Soltész János István"
+  },
+  {
+   "id": "061211e1",
+   "ts": 1797406705000,
+   "unit": "Józsefváros-121",
+   "text": "Az egység kikerült a szolgálatból (törölve).",
+   "kind": "status",
+   "actor": "Soltész János István"
+  },
+  {
+   "id": "c7335080",
+   "ts": 1797426045844,
+   "unit": "Józsefváros-121",
+   "text": "Az egység szolgálatba állt (Küldhető).",
+   "kind": "status",
+   "actor": "Soltész János István"
+  },
+  {
+   "id": "d832a3bb",
+   "ts": 1797426049966,
+   "unit": "Józsefváros-121",
+   "text": "Státusz: Küldhető → Szüneten.",
+   "kind": "status",
+   "actor": "Soltész János István"
+  },
+  {
+   "id": "a2c46611",
+   "ts": 1797426113301,
+   "unit": "Józsefváros-121",
+   "text": "Archiválva: Kézi archiválás.",
+   "kind": "status",
+   "actor": "Soltész János István"
+  },
+  {
+   "id": "8108fc7f",
+   "ts": 1797515722107,
+   "unit": "Józsefváros-121",
+   "text": "Az egység szolgálatba állt (Küldhető).",
+   "kind": "status",
+   "actor": "Soltész János István"
+  },
+  {
+   "id": "06b6860a",
+   "ts": 1797515733512,
+   "unit": "Józsefváros-121",
+   "text": "Státusz: Küldhető → Szüneten.",
+   "kind": "status",
+   "actor": "Soltész János István"
+  },
+  {
+   "id": "c25e0db1",
+   "ts": 1797515752080,
+   "unit": "Józsefváros-121",
+   "text": "Az egység kikerült a szolgálatból (törölve).",
+   "kind": "status",
+   "actor": "Soltész János István"
+  }
+ ],
+ "archive": [],
+ "ranks": [
+  "r. őrm.",
+  "r. törm.",
+  "r. ftörm.",
+  "r. zls.",
+  "r. tzls.",
+  "r. ftzls.",
+  "r. hdgy.",
+  "r. fhdgy.",
+  "r. szds.",
+  "r. őrgy.",
+  "r. alez.",
+  "r. ezds."
+ ],
+ "users": [
+  {
+   "id": "b453c41ab5ed44ce83656ab54c1e472a",
+   "name": "Soltész János István",
+   "rank": "r. törm.",
+   "department": "III.",
+   "password": "scrypt:32768:8:1$1LUWMqGP8FlnKMa1$d949e597d03e054e08301af682e44eb54190bb305dcd6b6f36f75f90e07e9ea864db0d7802bda6e87b021ce073f5864f393d7195b2a27f0458e0d523ebcaa9dc",
+   "created": 1797387294867
+  }
+ ],
+ "regions": [
+  {
+   "id": "009f2c6d",
+   "name": "Belvárosi régió"
+  },
+  {
+   "id": "7d8a5e9c",
+   "name": "Kelet-Pesti régió"
+  },
+  {
+   "id": "34df16c8",
+   "name": "Budai régió"
+  },
+  {
+   "id": "29dde74d",
+   "name": "BRFK"
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+BRFK TIK – frissített változat
+
+1. A ZIP-et a jelenlegi alkalmazás mappájába csomagold ki.
+2. A meglévő data.json fájlt NE írd felül: ez tartalmazza a korábbi adatokat.
+3. Terminálban: pip install -r requirements.txt
+4. Indítás: python app.py
+5. Böngésző: http://127.0.0.1:5000
+
+Első indításkor válaszd a Regisztrációt. A jelszó legalább 8 karakter legyen.
+A regisztrációhoz teljes név, rendfokozat és osztály szükséges. Az osztály a legördülő menüből választható: I., II., III. vagy IV.
+
+A data.json fájlban tárolódnak az egységek, archívum, felhasználók és törzsadatok.
+A jelszavak hash formában kerülnek tárolásra. A Secret key alapértékét érdemes
+SECRET_KEY környezeti változóval lecserélni, ha az alkalmazást hálózaton használod.
+
+ÚJ FUNKCIÓ – RÉGIÓK ÉS ÖSSZES EGYSÉG
+- Az Adminisztráció oldalon a Régiók kezelése résznél új régió hozható létre, átnevezhető és törölhető.
+- Egység létrehozásakor kötelező régiót választani a legördülő menüből.
+- Az Összes egység oldalon először régiómappák jelennek meg, azon belül külön egységmappák.
+- Egy egységmappa megnyitásával megjelenik az egység teljes kezelőfelülete.
+- Aktív egységet tartalmazó régió nem törölhető; előbb az egységet másik régióba kell áthelyezni.
+- A korábbi, régió nélküli egységek automatikusan a „Régió nélkül” mappába kerülnek.

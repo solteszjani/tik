@@ -1,0 +1,37 @@
+BRFK TIK – NEON SQL + VERCEL TELEPÍTÉS (adatimport csomaggal)
+
+A Flask alkalmazás Neon PostgreSQL adatbázist használ DATABASE_URL beállítás esetén. A teljes állapot a brfk_tik_state táblában, JSONB formátumban tárolódik. A tábla automatikusan létrejön az első kapcsolódáskor.
+
+1) NEON ADATBÁZIS
+- Neon Console-ban hozz létre PostgreSQL projektet és adatbázist.
+- Connection Details alatt másold a connection stringet (passworddal), SSL-t használó kapcsolathoz.
+- A valós DATABASE_URL-t ne oszd meg chatben, ne tedd forráskódba, ne commitold.
+
+2) ADATIMPORT (a csomagban levő data_import/data.json)
+Windows PowerShell a projekt könyvtárában:
+  py -m pip install -r requirements.txt
+  $env:DATABASE_URL="postgresql://...Neon connection string..."
+  py migrate_json_to_neon.py
+
+Az import alapértelmezésben nem írja felül a már létező Neon rekordot. Ha szándékosan felül kell írni, készíts előbb Neon backupot, majd futtasd:
+  py migrate_json_to_neon.py --replace
+
+3) VERCEL ENVIRONMENT VARIABLES
+Vercel Project > Settings > Environment Variables:
+- DATABASE_URL = Neon connection string
+- SECRET_KEY = hosszú, véletlenszerű titkos érték (külön a Neon jelszótól)
+Mindkettőt állítsd be Production és szükség szerint Preview/Development környezetre. Redeploy.
+
+4) DEPLOY
+- GitHub repositoryba a projektkódot töltsd fel (app.py, static/, api/, vercel.json, requirements.txt, schema.sql, migrációs script).
+- A data_import/data.json fájlt NE töltsd fel a GitHubra; a .gitignore kizárja.
+- Vercel: import repository; Framework preset: Other; deploy.
+- vercel.json a /api/index Python Flask handlerhez irányít.
+
+5) HELYI / VERCEL MŰKÖDÉS
+- DATABASE_URL beállítva: Neon-t használ.
+- DATABASE_URL hiányzik: helyi data.json fallback marad.
+- A Vercel fájlrendszere ideiglenes, ott a JSON-fájl fallback nem tartós; Neon env szükséges.
+- Jelen adatmodell egy JSONB singleton sor. Kis/mérsékelt terhelésű átportolás; párhuzamos írási műveleteknél teljes-state frissítési ütközés lehetséges. Nagyobb terhelésre normalizált SQL táblákat érdemes tervezni.
+
+FONTOS: a tényleges Neon projektbe való csatlakozás/deploy csak a saját Neon connection string és Vercel hozzáférés birtokában végezhető el. Ezt a titkot ne küldd be a chatbe.
