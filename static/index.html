@@ -139,9 +139,34 @@ nav{backdrop-filter:blur(10px);background:rgba(4,12,28,.7)}nav a{border-radius:1
 .lr .ghost{padding:8px 12px}.lr .x{width:34px;height:34px}.ll{max-height:480px;overflow:auto}
 @media(max-width:1100px){.mods{grid-template-columns:1fr}}
 .ctl{flex-wrap:wrap}.ctl select{flex:1 1 100%}.ctl .ghost{padding:11px 14px}.ctl .ghost:first-of-type{flex:1}.logo{flex:none}.brand small{letter-spacing:.12em}
+
+/* Telefonos nézet – kapcsolható a bal felső ikonról */
+#viewModeToggle{position:fixed;top:10px;left:10px;z-index:10000;width:42px;height:42px;
+border:1px solid var(--ac);border-radius:12px;background:rgba(3,12,28,.94);color:var(--ac);
+font-size:21px;display:grid;place-items:center;cursor:pointer;box-shadow:0 0 16px rgba(25,211,243,.22)}
+#viewModeToggle:hover{background:rgba(18,45,80,.98)}
+body.phone-view{display:block;height:100dvh;overflow:hidden}
+body.phone-view nav{position:fixed;left:0;right:0;bottom:0;height:auto;max-height:24dvh;overflow-x:auto;overflow-y:hidden;
+flex-direction:row;flex-wrap:nowrap;align-items:center;gap:7px;padding:8px 10px 8px 58px;
+border-right:0;border-top:1px solid var(--ln);z-index:900;background:rgba(2,8,20,.96)}
+body.phone-view nav .brand{display:none}
+body.phone-view nav small.h{display:none}
+body.phone-view nav a{white-space:nowrap;flex:0 0 auto;padding:10px 12px;font-size:11px}
+body.phone-view nav .sys{display:none}
+body.phone-view #view{height:100dvh;overflow:auto;padding:58px 10px calc(24dvh + 14px);width:100%;max-width:none}
+body.phone-view .bar{gap:7px}
+body.phone-view .bar input{max-width:none;width:100%;margin-left:0}
+body.phone-view .card{width:100%;min-width:0}
+body.phone-view .mods{grid-template-columns:1fr}
+body.phone-view .folder-grid{grid-template-columns:repeat(1,minmax(0,1fr))}
+body.phone-view table{display:block;max-width:100%;overflow-x:auto}
+body.phone-view .tile{min-width:0}
+body.phone-view #view button,body.phone-view #view input,body.phone-view #view select,body.phone-view #view textarea{max-width:100%}
+
 </style>
 </head>
 <body>
+<button id="viewModeToggle" type="button" aria-label="Telefonos nézetre váltás" title="Telefonos nézetre váltás">📱</button>
 <nav>
   <div class="brand"><div class="logo">B</div><div><b>BRFK</b><small>TEVÉKENYSÉG IRÁNYÍTÁSI KÖZPONT</small></div></div>
   <small class="h">NAVIGÁCIÓ</small>
@@ -436,6 +461,17 @@ async function startApp(){
  render();off=S.now-Date.now();setInterval(()=>tick(),1000);setInterval(()=>load(false),5000);
  }catch(e){authView("login",e.message)}
 }
+
+const viewModeToggle=document.querySelector("#viewModeToggle");
+if(viewModeToggle){
+ viewModeToggle.addEventListener("click",()=>{
+  const phone=document.body.classList.toggle("phone-view");
+  viewModeToggle.textContent=phone?"🖥":"📱";
+  viewModeToggle.title=phone?"Asztali nézetre váltás":"Telefonos nézetre váltás";
+  viewModeToggle.setAttribute("aria-label",viewModeToggle.title);
+ });
+}
+
 startApp();
 </script>
 </body>
