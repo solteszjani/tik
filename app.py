@@ -5,13 +5,14 @@ from functools import wraps
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask import session
 from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 from flask import Flask, jsonify, request, send_file
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 DB = os.path.join(BASE, "data.json")
-COLS = ["officers", "cars", "shifts", "callsigns", "departments", "units", "folders", "contacts", "log", "archive", "ranks", "regions"]
+COLS = ["officers", "cars", "shifts", "callsigns", "departments", "units", "folders", "contacts", "log", "archive", "ranks", "regions", "plans"]
 # Személyes adminisztrációs elemek: minden rekord a létrehozó felhasználóhoz kötődik.
-USER_SCOPED_COLS = {"officers", "cars", "shifts", "callsigns", "departments", "units", "folders", "contacts"}
+USER_SCOPED_COLS = {"officers", "cars", "shifts", "callsigns", "departments", "units", "folders", "contacts", "plans"}
 ST = {"kuldheto": "Küldhető", "intezkedik": "Intézkedik", "szuneten": "Szüneten", "egyeb": "Egyéb feladat"}
 app = Flask(__name__, static_folder=os.path.join(BASE, "static"), static_url_path="/static")
 app.secret_key = os.environ.get("SECRET_KEY", "brfk-tik-local-secret-change-this")
@@ -132,7 +133,7 @@ def save(d):
 
 def uname(d, u):
     c = next((x for x in d["callsigns"] if x["id"] == u.get("callsign")), None)
-    return c["name"] if c else u.get("code", "törölt hívónév")
+    return c["name"] if c else u.get("label") or u.get("code", "törölt hívónév")
 
 
 def log(d, text, unit="", kind="status"):
@@ -193,8 +194,25 @@ def archive_unit(d, u, reason, ts=None):
 
 
 def sweep(d):
-    """Lejárt szolgálati idejű egységek automatikus archiválása."""
+    """Lejárt szolgálatok archiválása és tervezett éjszakai egységek automatikus aktiválása."""
     ch = False
+    # Tervezetből egység 1 perccel a szolgálat kezdete előtt automatikusan aktiválódik.
+    for plan in list(d.get("plans", [])):
+        if not plan.get("activated") and plan.get("activationAt", 0) <= now():
+            actor_id = plan.get("owner_id")
+            region_id = d.get("regions", [{}])[0].get("id", "region-unassigned")
+            d["seq"] = d.get("seq", 0) + 1
+            u = {"id": uuid.uuid4().hex[:8], "code": f"ÉJSZAKAI-{d['seq']:03d}",
+                 "callsign": None, "leader": None, "partner": None, "shift": None, "car": None,
+                 "status": "kuldheto", "report": "", "note": "Éjszakai szolgálat", "loc": "",
+                 "breakEnd": None, "since": plan["activationAt"], "created": plan["activationAt"],
+                 "endAt": plan["endAt"], "owner_id": actor_id, "region_id": region_id,
+                 "night_plan": True, "label": "Éjszakai szolgálat", "planned_from": plan["from"], "planned_to": plan["to"],
+                 "status_history": [{"status":"kuldheto", "at":plan["activationAt"], "actor":"Rendszer", "details":"Tervezet automatikus aktiválása"}]}
+            d["units"].append(u)
+            plan["activated"] = True; plan["unit_id"] = u["id"]
+            log(d, "Tervezet automatikusan aktív egységgé vált: Éjszakai szolgálat.", "Éjszakai szolgálat")
+            ch = True
     for u in list(d["units"]):
         if not u.get("endAt"):
             u["endAt"] = shift_end(d, u.get("shift"))
@@ -311,6 +329,16 @@ def add(col):
             name = str(b.get("name", "")).strip()
             if not name or name in d["ranks"]: return jsonify({"error": "Üres vagy már létező rendfokozat."}), 400
             d["ranks"].append(name); save(d); return jsonify({"id": str(len(d["ranks"])-1), "name": name})
+        if col == "plans":
+            actor = current_user()
+            date_s, start_s, end_s = b.get("date", ""), b.get("from", ""), b.get("to", "")
+            try:
+                start_dt = datetime.strptime(date_s + " " + start_s, "%Y-%m-%d %H:%M").replace(tzinfo=ZoneInfo("Europe/Budapest"))
+                end_dt = datetime.strptime(date_s + " " + end_s, "%Y-%m-%d %H:%M").replace(tzinfo=ZoneInfo("Europe/Budapest"))
+                if end_dt <= start_dt: end_dt += timedelta(days=1)
+            except Exception: return jsonify({"error":"Érvényes dátumot és szolgálati időt adj meg."}), 400
+            b.update({"owner_id":actor.get("id"), "from":start_s, "to":end_s, "startAt":int(start_dt.timestamp()*1000), "endAt":int(end_dt.timestamp()*1000), "activationAt":int(start_dt.timestamp()*1000)-60000, "activated":False, "created":now()})
+            d["plans"].append(b); save(d); return jsonify(b)
         if col == "units":
             region_id = str(b.get("region_id", ""))
             if not any(r.get("id") == region_id for r in d.get("regions", [])):

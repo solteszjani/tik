@@ -51,6 +51,7 @@ h2{font:800 19px var(--disp);margin:4px 0 0;letter-spacing:.03em}
 .card .hd{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding-right:14px}
 .card h3{margin:0;font:800 24px var(--disp);letter-spacing:.01em;word-break:break-word}
 .badge{border:1px solid var(--c);color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);font-size:9px;font-weight:800;letter-spacing:.1em;padding:5px 7px;white-space:nowrap}
+  .badge.incomplete{--c:#ff334f!important;color:#fff!important;background:#b5122a!important;border-color:#ff334f!important;box-shadow:0 0 10px #ff334f55}
 .sub{font-size:10px;letter-spacing:.14em;color:var(--mu);margin:6px 0 16px}
 .grip{position:absolute;top:6px;right:6px;color:var(--mu);cursor:grab;font-size:16px;padding:2px 4px;user-select:none}
 .grip:hover{color:var(--ac)}
@@ -170,7 +171,7 @@ body.phone-view #view button,body.phone-view #view input,body.phone-view #view s
 <nav>
   <div class="brand"><div class="logo">B</div><div><b>BRFK</b><small>TEVÉKENYSÉG IRÁNYÍTÁSI KÖZPONT</small></div></div>
   <small class="h">NAVIGÁCIÓ</small>
-  <a data-p="main">⌂ SAJÁT EGYSÉGEK</a><a data-p="all">▣ ÖSSZES EGYSÉG</a><a data-p="pb">☎ TELEFONKÖNYV</a><a data-p="notes">▤ JEGYZETEK</a><a data-p="arch">▣ ARCHÍVUM</a><a data-p="admin">⚙ ADMINISZTRÁCIÓ</a>
+  <a data-p="main">⌂ SAJÁT EGYSÉGEK</a><a data-p="plans">◷ TERVEZET</a><a data-p="all">▣ ÖSSZES EGYSÉG</a><a data-p="pb">☎ TELEFONKÖNYV</a><a data-p="notes">▤ JEGYZETEK</a><a data-p="arch">▣ ARCHÍVUM</a><a data-p="admin">⚙ ADMINISZTRÁCIÓ</a>
   <div class="sys"><span class="dot"></span><span><b id="meName">RENDSZER ONLINE</b><span id="meMeta">HELYI CSOMÓPONT</span><button id="logout" class="ghost" style="margin-top:8px">KIJELENTKEZÉS</button></span></div>
 </nav>
 <main id="view"></main>
@@ -222,6 +223,11 @@ function form(title,fields,vals,save,cancel){
   (fm.querySelector("input,select,textarea")||{}).focus?.();
 }
 
+function viewPlans(){
+ const plans=(S.plans||[]).filter(p=>p.owner_id===ME?.id).sort((a,b)=>(a.startAt||0)-(b.startAt||0));
+ const rows=plans.map(p=>`<div class="mod" style="padding:16px;margin:10px 0"><b>Éjszakai szolgálat</b><div class="hint">${esc(p.date)} · ${esc(p.from)}–${esc(p.to)}</div><small>${p.activated?"Aktiválva":"Aktiválás: kezdés előtt 1 perccel"}</small></div>`).join("");
+ $("#view").innerHTML=`<div class="top"><div><div class="eb">BRFK TIK / SZOLGÁLATI TERVEZÉS</div><h1>TERVEZET</h1></div><button class="pri" data-act="newplan">+ ÚJ TERVEZET</button></div><div class="hint">Az egység a szolgálat kezdete előtt 1 perccel automatikusan megjelenik az egységlistákban, majd a szolgálat végén automatikusan archiválódik.</div>${rows||'<div class="empty">Nincs még szolgálati tervezet.</div>'}`;
+}
 /* ---------- főoldal ---------- */
 function viewMain(){
   const mine=S.units.filter(u=>u.owner_id===ME?.id); const c=k=>mine.filter(u=>u.status===k).length;
@@ -262,13 +268,14 @@ function viewAllUnits(){
 
 function card(u){
   const L=by("officers",u.leader),P=by("officers",u.partner),sh=by("shifts",u.shift),car=by("cars",u.car),cs=by("callsigns",u.callsign);
-  const st=sh?`${sh.from}-${sh.to}`:"—";const hay=[cs?.name,L?.name,P?.name,car?.plate,u.loc,u.note,u.code].join(" ").toLowerCase();
+  const st=u.night_plan?`${u.planned_from}-${u.planned_to}`:(sh?`${sh.from}-${sh.to}`:"—");const hay=[u.label,cs?.name,L?.name,P?.name,car?.plate,u.loc,u.note,u.code].join(" ").toLowerCase();
   const who=(o,t)=>`<div><span class="lb">${t}</span><b>${o?esc(o.name):"—"}</b><i>${o?esc(o.rank):"törölt járőr"}</i><div class="tags">${o?o.perms.map(p=>`<span class="tag">${esc(p)}</span>`).join("")+(o.dept&&by("departments",o.dept)?`<span class="tag dep">${esc(deptPath(o.dept))}</span>`:""):""}</div></div>`;
   const zone=u.status==="szuneten"?`<div class="zone brk"><span class="lb">Szünet visszaszámláló</span><div class="cd" data-end="${u.breakEnd}">--:--</div></div>`
     :u.status==="intezkedik"?`<div class="zone" data-act="note" title="Kattints a szerkesztéshez"><span class="lb">Intézkedés helyszíne</span><b>${esc(u.loc)||"—"}</b><p>${esc(u.note)}</p></div>`
     :u.status==="egyeb"?`<div class="zone" data-act="note" title="Kattints a szerkesztéshez"><span class="lb">Egyéb feladat</span><p>${esc(u.note)}</p></div>`:"";
-  return`<div class="card" data-id="${u.id}" data-st="${u.status}" data-s="${esc(hay)}" data-sf="${sh?.from||""}" data-se="${sh?.to||""}" data-since="${u.since||0}" data-end="${u.endAt||0}" style="--c:var(--${u.status})"><span class="grip" title="Húzd az áthelyezéshez">⠿</span>
-  <div class="hd"><h3>${esc(cs?cs.name:"törölt hívónév")}</h3><span class="badge">${ST[u.status].toUpperCase()}</span></div>
+  const incomplete=!!u.night_plan&&(!u.callsign||!u.leader||!u.partner||!u.car||!u.shift);
+  return`<div class="card" data-id="${u.id}" data-st="${u.status}" data-s="${esc(hay)}" data-sf="${sh?.from||u.planned_from||""}" data-se="${sh?.to||u.planned_to||""}" data-since="${u.since||0}" data-end="${u.endAt||0}" style="--c:var(--${u.status})"><span class="grip" title="Húzd az áthelyezéshez">⠿</span>
+  <div class="hd"><h3>${esc(cs?cs.name:(u.label||"törölt hívónév"))}</h3><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="badge">${ST[u.status].toUpperCase()}</span>${incomplete?'<span class="badge incomplete">HIÁNYOS ADATOK</span>':u.night_plan?'<span class="badge" style="--c:#36c98a">ADATOK KITÖLTVE</span>':""}</div></div>
   <div class="sub">${st} // ${esc(u.code)} // ${esc(S.users?.find(x=>x.id===u.owner_id)?.name||u.owner_name||"") } // <span class="el" title="Ennyi ideje van ebben a státuszban">00:00</span></div><div class="left"></div>
   <div class="g2">${who(L,"Járőrvezető")}${who(P,"Járőrtárs")}</div>
   <div class="g2" style="padding-top:0;border:0"><div><span class="lb">Szolgálati gépkocsi</span><b>${car?esc(car.plate):"—"}</b></div><div><span class="lb">Szolgálati idő</span><b>${st}</b></div></div>
@@ -404,7 +411,7 @@ document.addEventListener("dblclick",e=>{const t=e.target.closest("[data-ad]");i
 /* ---------- vezérlés ---------- */
 function render(){
   document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.dataset.p===page));
-  ({main:viewMain,all:viewAllUnits,pb:viewPB,notes:viewNotes,arch:viewArchive,admin:viewAdmin})[page]();
+  ({main:viewMain,plans:viewPlans,all:viewAllUnits,pb:viewPB,notes:viewNotes,arch:viewArchive,admin:viewAdmin})[page]();
 }
 document.querySelectorAll("nav a").forEach(a=>a.onclick=()=>{page=a.dataset.p;render()});
 document.addEventListener("click",async e=>{if(e.target.id==="logout"){await authRequest("logout",{});location.reload()}});
@@ -412,6 +419,7 @@ document.addEventListener("click",async e=>{
   const b=e.target.closest("[data-act]");if(!b||b.tagName==="SELECT")return;
   const act=b.dataset.act,card=b.closest(".card"),tile=b.closest(".tile"),u=card&&by("units",card.dataset.id);
   if(act==="newunit")unitForm();
+  else if(act==="newplan")form("Éjszakai szolgálat tervezése",[{k:"date",l:"Szolgálat dátuma",type:"date",req:1},{k:"from",l:"Kezdés",type:"time",req:1},{k:"to",l:"Befejezés",type:"time",req:1}],{},v=>api("POST","plans",v).then(r=>r.error||0));
   else if(act==="editunit")unitForm(u);
   else if(act==="delunit"){if(confirm("Biztosan törlöd ezt az egységet?")){await api("DELETE","units/"+u.id);load(true)}}
   else if(act==="report"){await api("PUT","units/"+u.id,{report:card.querySelector("textarea").value});toast2(b)}
