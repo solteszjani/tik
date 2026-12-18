@@ -456,10 +456,10 @@ document.addEventListener("click",async e=>{
     ],{},v=>api("POST","plans",v).then(r=>r.error||0));
   }
   else if(act==="editunit")unitForm(u);
-  else if(act==="delunit"){if(confirm("Biztosan törlöd ezt az egységet?")){await api("DELETE","units/"+u.id);load(true)}}
+  else if(act==="delunit"){await api("DELETE","units/"+u.id);load(true)}
   else if(act==="report"){await api("PUT","units/"+u.id,{report:card.querySelector("textarea").value});toast2(b)}
   else if(act==="statusHistory"){const hist=u.status_history||[];alert("STÁTUSZTÖRTÉNET — "+(by("callsigns",u.callsign)?.name||u.code)+"\\n\\n"+hist.slice().reverse().map(x=>new Date(x.at).toLocaleString("hu-HU")+" | "+(ST[x.status]||x.status)+" | "+(x.actor||"—")+(x.details?" | "+x.details:"")).join("\\n")||"Nincs előzmény")}
-  else if(act==="archunit"){if(confirm("Archiválod ezt az egységet? Kikerül a főoldalról, az Archívumban megtalálod.")){await api("POST","units/"+u.id+"/archive");load(true)}}
+  else if(act==="archunit"){await api("POST","units/"+u.id+"/archive");load(true)}
   else if(act==="note")noteForm(u,u.status);
   else if(act==="pbnav"){pbF=b.dataset.open||null;render()}
   else if(act==="regionopen"){allRegion=b.dataset.id;allUnit=null;render()}
@@ -469,22 +469,22 @@ document.addEventListener("click",async e=>{
   else if(act==="aopen"){arF=b.dataset.d||null;render()}
   else if(act==="pdfarch"){window.location.href="/api/archive/"+b.dataset.id+"/pdf"}
   else if(act==="arest"){const r=await api("POST","archive/"+b.dataset.id+"/restore");if(r.error)toast(r.error);else{toast("Az egység visszakerült a főoldalra.");load(true)}}
-  else if(act==="arcdel"){if(confirm("Véglegesen törlöd ezt az archív bejegyzést?")){await api("DELETE","archive/"+b.dataset.id);load(true)}}
-  else if(act==="adelf"){if(confirm("A teljes nap archívuma véglegesen törlődik. Folytatod?")){for(const a of S.archive.filter(a=>a.date===b.dataset.d))await api("DELETE","archive/"+a.id);load(true)}}
+  else if(act==="arcdel"){await api("DELETE","archive/"+b.dataset.id);load(true)}
+  else if(act==="adelf"){for(const a of S.archive.filter(a=>a.date===b.dataset.d))await api("DELETE","archive/"+a.id);load(true)}
   else if(act==="newfolder")form("Új mappa",FF,{},v=>api("POST","folders",{...v,parent:pbF}).then(()=>0));
   else if(act==="newcontact")form("Új névjegy",CF,{},v=>api("POST","contacts",{...v,folder:pbF}).then(()=>0));
   else if(act==="editf"){const f=by("folders",tile.dataset.id);form("Mappa szerkesztése",FF,f,v=>api("PUT","folders/"+f.id,v).then(()=>0))}
   else if(act==="editc"){const c=by("contacts",tile.dataset.id);form("Névjegy szerkesztése",CF,c,v=>api("PUT","contacts/"+c.id,v).then(()=>0))}
-  else if(act==="delf"){if(confirm("A mappa a tartalmával (almappák, névjegyek) együtt törlődik. Folytatod?")){await api("DELETE","folders/"+tile.dataset.id);load(true)}}
-  else if(act==="delc"){if(confirm("Biztosan törlöd ezt a névjegyet?")){await api("DELETE","contacts/"+tile.dataset.id);load(true)}}
+  else if(act==="delf"){await api("DELETE","folders/"+tile.dataset.id);load(true)}
+  else if(act==="delc"){await api("DELETE","contacts/"+tile.dataset.id);load(true)}
   else if(act==="tab"){tab=b.dataset.k;render()}
   else if(act==="flt"){flt=b.dataset.k;applyF()}
   else if(act==="nflt"){nf=b.dataset.k;render()}
   else if(act==="addnote"){const t=$("#nt").value.trim();if(!t)return toast("Írd be a jegyzet szövegét.");await api("POST","log",{unit:$("#nu").value,text:t});draft="";load(true)}
-  else if(act==="delnote"){if(confirm("Biztosan törlöd ezt a naplóbejegyzést? A művelet nem visszavonható.")){await api("DELETE","log/"+b.dataset.id);load(true)}}
+  else if(act==="delnote"){await api("DELETE","log/"+b.dataset.id);load(true)}
   else if(act==="aadd")adminForm();
   else if(act==="aedit"){tab=b.dataset.c;adminForm(by(tab,b.dataset.id))}
-  else if(act==="adel"){if(confirm("Biztosan törlöd?"+(b.dataset.c==="departments"?" Az alosztályok is törlődnek.":""))){const r=await api("DELETE",b.dataset.c+"/"+b.dataset.id);if(r?.error)toast(r.error);else load(true)}}
+  else if(act==="adel"){const r=await api("DELETE",b.dataset.c+"/"+b.dataset.id);if(r?.error)toast(r.error);else load(true)}
 });
 function toast2(b){const o=b.textContent;b.textContent="✓ Mentve";setTimeout(()=>b.textContent=o,1200)}
 function noteForm(u,st){const ez=st==="intezkedik";form(ez?"Intézkedés adatai":"Egyéb feladat",[...(ez?[{k:"loc",l:"Helyszín (kerület, utca)",req:1}]:[]),{k:"note",l:ez?"Esemény / feladat rövid leírása":"Mi az egyéb feladat?",type:"area",req:ez?0:1}],{loc:u.loc,note:u.note},v=>api("PUT","units/"+u.id,{status:st,loc:v.loc||"",note:v.note}).then(()=>0),()=>load(true))}
@@ -492,7 +492,7 @@ document.addEventListener("change",async e=>{
   const s=e.target.closest('select[data-act="status"]');if(!s)return;
   const u=by("units",s.closest(".card").dataset.id);
   if(s.value==="egyeb"||s.value==="intezkedik")return noteForm(u,s.value);
-  if(s.value==="szuneten"&&!confirm("Az egység szünetre megy (45 perc). Mehet?"))return load(true);
+  // Szünet státusz beállítása megerősítés nélkül.
   await api("PUT","units/"+u.id,{status:s.value});load(true);
 });
 document.addEventListener("dblclick",e=>{const t=e.target.closest("[data-open]");if(t&&!e.target.closest(".acts")){pbF=t.dataset.open||null;render()}
