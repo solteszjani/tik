@@ -200,10 +200,10 @@ def sweep(d):
     for plan in list(d.get("plans", [])):
         if not plan.get("activated") and plan.get("activationAt", 0) <= now():
             actor_id = plan.get("owner_id")
-            region_id = d.get("regions", [{}])[0].get("id", "region-unassigned")
+            region_id = plan.get("region_id") or d.get("regions", [{}])[0].get("id", "region-unassigned")
             d["seq"] = d.get("seq", 0) + 1
             u = {"id": uuid.uuid4().hex[:8], "code": f"ÉJSZAKAI-{d['seq']:03d}",
-                 "callsign": None, "leader": None, "partner": None, "shift": None, "car": None,
+                 "callsign": plan.get("callsign") or None, "leader": plan.get("leader") or None, "partner": plan.get("partner") or None, "shift": plan.get("shift") or None, "car": plan.get("car") or None,
                  "status": "kuldheto", "report": "", "note": "Éjszakai szolgálat", "loc": "",
                  "breakEnd": None, "since": plan["activationAt"], "created": plan["activationAt"],
                  "endAt": plan["endAt"], "owner_id": actor_id, "region_id": region_id,
@@ -244,7 +244,7 @@ def public_ranks():
 def auth_me():
     u = current_user()
     if not u: return jsonify({"authenticated": False})
-    return jsonify({"authenticated": True, "user": {k: u.get(k) for k in ("id", "name", "rank", "department")}})
+    return jsonify({"authenticated": True, "user": {k: u.get(k) for k in ("id", "name", "rank", "department", "created")}})
 
 @app.post("/api/auth/register")
 def auth_register():
@@ -272,6 +272,40 @@ def auth_login():
     if not u or not check_password_hash(u.get("password", ""), password): return jsonify({"error": "Hibás név vagy jelszó."}), 401
     session.clear(); session["user_id"] = u["id"]
     return jsonify({"ok": True, "user": {k:u[k] for k in ("id","name","rank","department")}})
+
+@app.post("/api/auth/profile")
+def auth_profile_update():
+    actor = current_user()
+    if not actor:
+        return jsonify({"error": "Bejelentkezés szükséges."}), 401
+    b = request.get_json(force=True)
+    name = str(b.get("name", "")).strip()
+    rank = str(b.get("rank", "")).strip()
+    department = str(b.get("department", "")).strip()
+    new_password = str(b.get("new_password", ""))
+    current_password = str(b.get("current_password", ""))
+    if not all((name, rank, department)):
+        return jsonify({"error": "A név, rendfokozat és osztály megadása kötelező."}), 400
+    if department not in {"I.", "II.", "III.", "IV."}:
+        return jsonify({"error": "Érvénytelen osztály."}), 400
+    with LOCK:
+        d = load()
+        user = next((x for x in d.get("users", []) if x.get("id") == actor.get("id")), None)
+        if not user:
+            return jsonify({"error": "A felhasználói fiók nem található."}), 404
+        if rank not in d.get("ranks", DEFAULT_RANKS):
+            return jsonify({"error": "Érvénytelen rendfokozat."}), 400
+        if any(x.get("id") != user.get("id") and x.get("name", "").casefold() == name.casefold() for x in d.get("users", [])):
+            return jsonify({"error": "Ezzel a névvel már létezik felhasználó."}), 409
+        if new_password:
+            if not check_password_hash(user.get("password", ""), current_password):
+                return jsonify({"error": "A jelszó módosításához add meg a jelenlegi jelszavad."}), 403
+            if len(new_password) < 8:
+                return jsonify({"error": "Az új jelszó legalább 8 karakter legyen."}), 400
+            user["password"] = generate_password_hash(new_password)
+        user.update(name=name, rank=rank, department=department)
+        save(d)
+        return jsonify({"ok": True, "user": {k: user.get(k) for k in ("id", "name", "rank", "department", "created")}})
 
 @app.post("/api/auth/logout")
 def auth_logout():

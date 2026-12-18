@@ -171,7 +171,7 @@ body.phone-view #view button,body.phone-view #view input,body.phone-view #view s
 <nav>
   <div class="brand"><div class="logo">B</div><div><b>BRFK</b><small>TEVÉKENYSÉG IRÁNYÍTÁSI KÖZPONT</small></div></div>
   <small class="h">NAVIGÁCIÓ</small>
-  <a data-p="main">⌂ SAJÁT EGYSÉGEK</a><a data-p="plans">◷ TERVEZET</a><a data-p="all">▣ ÖSSZES EGYSÉG</a><a data-p="pb">☎ TELEFONKÖNYV</a><a data-p="notes">▤ JEGYZETEK</a><a data-p="arch">▣ ARCHÍVUM</a><a data-p="admin">⚙ ADMINISZTRÁCIÓ</a>
+  <a data-p="main">⌂ SAJÁT EGYSÉGEK</a><a data-p="plans">◷ TERVEZET</a><a data-p="all">▣ ÖSSZES EGYSÉG</a><a data-p="pb">☎ TELEFONKÖNYV</a><a data-p="notes">▤ JEGYZETEK</a><a data-p="arch">▣ ARCHÍVUM</a><a data-p="admin">⚙ ADMINISZTRÁCIÓ</a><a data-p="profile">♙ PROFILOM</a>
   <div class="sys"><span class="dot"></span><span><b id="meName">RENDSZER ONLINE</b><span id="meMeta">HELYI CSOMÓPONT</span><button id="logout" class="ghost" style="margin-top:8px">KIJELENTKEZÉS</button></span></div>
 </nav>
 <main id="view"></main>
@@ -225,9 +225,33 @@ function form(title,fields,vals,save,cancel){
 
 function viewPlans(){
  const plans=(S.plans||[]).filter(p=>p.owner_id===ME?.id).sort((a,b)=>(a.startAt||0)-(b.startAt||0));
- const rows=plans.map(p=>`<div class="mod" style="padding:16px;margin:10px 0"><b>Éjszakai szolgálat</b><div class="hint">${esc(p.date)} · ${esc(p.from)}–${esc(p.to)}</div><small>${p.activated?"Aktiválva":"Aktiválás: kezdés előtt 1 perccel"}</small></div>`).join("");
+ const rows=plans.map(p=>`<div class="mod" style="padding:16px;margin:10px 0"><b>Éjszakai szolgálat</b><div class="hint">${esc(p.date)} · ${esc(p.from)}–${esc(p.to)}</div><div class="hint">Hívónév: ${esc(labelOf("callsigns",p.callsign)||"—")} · Járőrvezető: ${esc(labelOf("officers",p.leader)||"—")} · Járőrtárs: ${esc(labelOf("officers",p.partner)||"—")} · Gépkocsi: ${esc(labelOf("cars",p.car)||"—")}</div><small>${p.activated?"Aktiválva":"Aktiválás: kezdés előtt 1 perccel"}</small></div>`).join("");
  $("#view").innerHTML=`<div class="top"><div><div class="eb">BRFK TIK / SZOLGÁLATI TERVEZÉS</div><h1>TERVEZET</h1></div><button class="pri" data-act="newplan">+ ÚJ TERVEZET</button></div><div class="hint">Az egység a szolgálat kezdete előtt 1 perccel automatikusan megjelenik az egységlistákban, majd a szolgálat végén automatikusan archiválódik.</div>${rows||'<div class="empty">Nincs még szolgálati tervezet.</div>'}`;
 }
+function viewProfile(){
+ const created=ME?.created?new Date(ME.created).toLocaleString("hu-HU"):"Nem elérhető";
+ const ranks=RANKS.map(r=>`<option value="${esc(r)}"${r===ME?.rank?" selected":""}>${esc(r)}</option>`).join("");
+ const depts=["I.","II.","III.","IV."].map(d=>`<option value="${d}"${d===ME?.department?" selected":""}>${d} osztály</option>`).join("");
+ $("#view").innerHTML=`<div class="top"><div><div class="eb">BRFK TIK / FELHASZNÁLÓI FIÓK</div><h1>PROFILOM</h1></div></div>
+ <section class="mod" style="padding:20px;max-width:760px"><div class="eb">FIÓK ADATAI</div><div class="hint" style="margin:8px 0 18px">Itt megtekintheted és módosíthatod a személyes fiókadataidat.</div>
+ <form id="profileForm" class="stk" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+ <label>Teljes név<input name="name" value="${esc(ME?.name||"")}" required></label>
+ <label>Rendfokozat<select name="rank" required>${ranks}</select></label>
+ <label>Osztály<select name="department" required>${depts}</select></label>
+ <label>Felhasználói azonosító<input value="${esc(ME?.id||"")}" readonly></label>
+ <label>Fiók létrehozása<input value="${esc(created)}" readonly></label>
+ <div style="grid-column:1/-1;border-top:1px solid var(--ln);padding-top:14px"><div class="eb">JELSZÓ MÓDOSÍTÁSA (OPCIONÁLIS)</div><div class="hint">Ha nem szeretnél jelszót módosítani, hagyd üresen az alábbi mezőket.</div></div>
+ <label>Jelenlegi jelszó<input name="current_password" type="password" autocomplete="current-password"></label>
+ <label>Új jelszó (minimum 8 karakter)<input name="new_password" type="password" autocomplete="new-password" minlength="8"></label>
+ <label>Új jelszó ismét<input name="confirm_password" type="password" autocomplete="new-password" minlength="8"></label>
+ <div class="err" id="profileErr" style="grid-column:1/-1;color:#ff8c9c"></div><button class="pri" style="grid-column:1/-1">ADATOK MENTÉSE</button></form></section>`;
+ $("#profileForm").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),b=Object.fromEntries(f.entries());
+ if(b.new_password&&b.new_password!==b.confirm_password){$("#profileErr").textContent="Az új jelszavak nem egyeznek.";return}
+ const r=await api("POST","auth/profile",{name:b.name,rank:b.rank,department:b.department,current_password:b.current_password,new_password:b.new_password});
+ if(r.error){$("#profileErr").textContent=r.error;return}ME=r.user;toast("A profiladataid sikeresen módosultak.");const mn=$("#meName");if(mn)mn.textContent=ME.name;const mm=$("#meMeta");if(mm)mm.textContent=ME.rank+" · "+ME.department;render();
+ };
+}
+
 /* ---------- főoldal ---------- */
 function viewMain(){
   const mine=S.units.filter(u=>u.owner_id===ME?.id); const c=k=>mine.filter(u=>u.status===k).length;
@@ -411,7 +435,7 @@ document.addEventListener("dblclick",e=>{const t=e.target.closest("[data-ad]");i
 /* ---------- vezérlés ---------- */
 function render(){
   document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.dataset.p===page));
-  ({main:viewMain,plans:viewPlans,all:viewAllUnits,pb:viewPB,notes:viewNotes,arch:viewArchive,admin:viewAdmin})[page]();
+  ({main:viewMain,plans:viewPlans,all:viewAllUnits,pb:viewPB,notes:viewNotes,arch:viewArchive,admin:viewAdmin,profile:viewProfile})[page]();
 }
 document.querySelectorAll("nav a").forEach(a=>a.onclick=()=>{page=a.dataset.p;render()});
 document.addEventListener("click",async e=>{if(e.target.id==="logout"){await authRequest("logout",{});location.reload()}});
@@ -419,7 +443,18 @@ document.addEventListener("click",async e=>{
   const b=e.target.closest("[data-act]");if(!b||b.tagName==="SELECT")return;
   const act=b.dataset.act,card=b.closest(".card"),tile=b.closest(".tile"),u=card&&by("units",card.dataset.id);
   if(act==="newunit")unitForm();
-  else if(act==="newplan")form("Éjszakai szolgálat tervezése",[{k:"date",l:"Szolgálat dátuma",type:"date",req:1},{k:"from",l:"Kezdés",type:"time",req:1},{k:"to",l:"Befejezés",type:"time",req:1}],{},v=>api("POST","plans",v).then(r=>r.error||0));
+  else if(act==="newplan"){
+    const o=c=>S[c].map(x=>[x.id,c==="officers"?`${x.name} (${x.rank})`:c==="cars"?x.plate:c==="shifts"?`${x.from}-${x.to}`:x.name]);
+    form("Éjszakai szolgálat tervezése",[
+      {k:"date",l:"Szolgálat dátuma",type:"date",req:1},{k:"from",l:"Kezdés",type:"time",req:1},{k:"to",l:"Befejezés",type:"time",req:1},
+      {k:"callsign",l:"Hívónév",type:"select",opts:[["","— nincs megadva —"],...o("callsigns")]},
+      {k:"leader",l:"Járőrvezető",type:"select",opts:[["","— nincs megadva —"],...o("officers")]},
+      {k:"partner",l:"Járőrtárs",type:"select",opts:[["","— nincs megadva —"],...o("officers")]},
+      {k:"shift",l:"Szolgálati idő",type:"select",opts:[["","— nincs megadva —"],...o("shifts")]},
+      {k:"car",l:"Szolgálati gépkocsi",type:"select",opts:[["","— nincs megadva —"],...o("cars")]},
+      {k:"region_id",l:"Régió",type:"select",opts:[["","— nincs megadva —"],...(S.regions||[]).map(r=>[r.id,r.name])]}
+    ],{},v=>api("POST","plans",v).then(r=>r.error||0));
+  }
   else if(act==="editunit")unitForm(u);
   else if(act==="delunit"){if(confirm("Biztosan törlöd ezt az egységet?")){await api("DELETE","units/"+u.id);load(true)}}
   else if(act==="report"){await api("PUT","units/"+u.id,{report:card.querySelector("textarea").value});toast2(b)}
