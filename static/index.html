@@ -183,6 +183,7 @@ let RANKS=[];
 let S={},off=0,page="main",pbF=null,tab="officers",dragging=false,lastExp=0,flt="all",q="",nf="all",draft="",arF=null,allRegion=null,allUnit=null;
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const by=(c,id)=>(S[c]||[]).find(x=>x.id===id);
+const labelOf=(c,id)=>{const x=by(c,id);return x?(x.name||x.plate||x.code||[x.from,x.to].filter(Boolean).join("–")||""):""};
 async function api(m,u,b){const r=await fetch("/api/"+u,{method:m,headers:{"Content-Type":"application/json"},body:b!==undefined?JSON.stringify(b):undefined});return r.json()}
 let ME=null;
 async function authRequest(path, body){const r=await fetch("/api/auth/"+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw new Error(d.error||"Hiba történt.");return d}
