@@ -365,18 +365,19 @@ def add(col):
             d["ranks"].append(name); save(d); return jsonify({"id": str(len(d["ranks"])-1), "name": name})
         if col == "plans":
             actor = current_user()
-            start_s, end_s = b.get("from", ""), b.get("to", "")
+            # Kezdési/befejezési időt a kiválasztott szolgálati időből veszünk,
+            # kézi időmező nincs. Ha nincs kiválasztva, éjszakai alapértelmezés: 18:00–06:00.
+            selected_shift = next((x for x in d.get("shifts", []) if str(x.get("id")) == str(b.get("shift", ""))), None)
+            start_s = (selected_shift or {}).get("from", "18:00")
+            end_s = (selected_shift or {}).get("to", "06:00")
             try:
                 tz = ZoneInfo("Europe/Budapest")
-                # A dátum automatikus: ha a megadott kezdési idő ma már elmúlt,
-                # a tervezet a következő napra kerül.
                 today = datetime.now(tz).date()
                 start_dt = datetime.strptime(start_s, "%H:%M").replace(year=today.year, month=today.month, day=today.day, tzinfo=tz)
                 if start_dt <= datetime.now(tz): start_dt += timedelta(days=1)
                 end_dt = datetime.strptime(end_s, "%H:%M").replace(year=start_dt.year, month=start_dt.month, day=start_dt.day, tzinfo=tz)
                 if end_dt <= start_dt: end_dt += timedelta(days=1)
-                date_s = start_dt.strftime("%Y-%m-%d")
-            except Exception: return jsonify({"error":"Érvényes kezdési és befejezési időt adj meg."}), 400
+            except Exception: return jsonify({"error":"A kiválasztott szolgálati idő érvénytelen."}), 400
             b.update({"owner_id":actor.get("id"), "from":start_s, "to":end_s, "startAt":int(start_dt.timestamp()*1000), "endAt":int(end_dt.timestamp()*1000), "activationAt":int(start_dt.timestamp()*1000)-60000, "activated":False, "created":now()})
             d["plans"].append(b); save(d); return jsonify(b)
         if col == "units":
@@ -456,18 +457,20 @@ def update(col, i):
                 log(d, "A feladat adatai módosultak: " + " – ".join(x for x in (b.get("loc"), b.get("note")) if x) + ".", uname(d, o))
             if b.get("report") and b["report"] != o.get("report"):
                 log(d, "Visszajelentés: " + b["report"], uname(d, o), "report")
-        if col == "plans" and not o.get("activated") and ("from" in b or "to" in b):
+        if col == "plans" and not o.get("activated") and "shift" in b:
             try:
                 tz = ZoneInfo("Europe/Budapest")
-                base = datetime.fromtimestamp((o.get("startAt") or now()) / 1000, tz=tz).date()
-                start_s = b.get("from", o.get("from", ""))
-                end_s = b.get("to", o.get("to", ""))
-                start_dt = datetime.strptime(start_s, "%H:%M").replace(year=base.year, month=base.month, day=base.day, tzinfo=tz)
-                end_dt = datetime.strptime(end_s, "%H:%M").replace(year=base.year, month=base.month, day=base.day, tzinfo=tz)
+                selected_shift = next((x for x in d.get("shifts", []) if str(x.get("id")) == str(b.get("shift", ""))), None)
+                start_s = (selected_shift or {}).get("from", "18:00")
+                end_s = (selected_shift or {}).get("to", "06:00")
+                today = datetime.now(tz).date()
+                start_dt = datetime.strptime(start_s, "%H:%M").replace(year=today.year, month=today.month, day=today.day, tzinfo=tz)
+                if start_dt <= datetime.now(tz): start_dt += timedelta(days=1)
+                end_dt = datetime.strptime(end_s, "%H:%M").replace(year=start_dt.year, month=start_dt.month, day=start_dt.day, tzinfo=tz)
                 if end_dt <= start_dt: end_dt += timedelta(days=1)
-                b.update({"startAt": int(start_dt.timestamp()*1000), "endAt": int(end_dt.timestamp()*1000), "activationAt": int(start_dt.timestamp()*1000)-60000})
+                b.update({"from":start_s, "to":end_s, "startAt": int(start_dt.timestamp()*1000), "endAt": int(end_dt.timestamp()*1000), "activationAt": int(start_dt.timestamp()*1000)-60000})
             except Exception:
-                return jsonify({"error": "Érvényes kezdési és befejezési időt adj meg."}), 400
+                return jsonify({"error": "A kiválasztott szolgálati idő érvénytelen."}), 400
         o.update(b)
         save(d)
         return jsonify(o)

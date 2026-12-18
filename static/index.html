@@ -463,7 +463,6 @@ document.addEventListener("click",async e=>{
   else if(act==="newplan"){
     const o=c=>S[c].map(x=>[x.id,c==="officers"?`${x.name} (${x.rank})`:c==="cars"?x.plate:c==="shifts"?`${x.from}-${x.to}`:x.name]);
     form("Éjszakai szolgálat tervezése",[
-      {k:"from",l:"Kezdés",type:"time",req:1},{k:"to",l:"Befejezés",type:"time",req:1},
       {k:"callsign",l:"Hívónév",type:"select",opts:[["","— nincs megadva —"],...o("callsigns")]},
       {k:"leader",l:"Járőrvezető",type:"select",opts:[["","— nincs megadva —"],...o("officers")]},
       {k:"partner",l:"Járőrtárs",type:"select",opts:[["","— nincs megadva —"],...o("officers")]},
@@ -476,7 +475,6 @@ document.addEventListener("click",async e=>{
     const p=(S.plans||[]).find(x=>x.id===card?.dataset.id&&x.owner_id===ME?.id);if(!p)return;
     const o=c=>S[c].map(x=>[x.id,c==="officers"?`${x.name} (${x.rank})`:c==="cars"?x.plate:c==="shifts"?`${x.from}-${x.to}`:x.name]);
     form("Tervezet módosítása",[
-      {k:"from",l:"Kezdés",type:"time",req:1},{k:"to",l:"Befejezés",type:"time",req:1},
       {k:"callsign",l:"Hívónév",type:"select",opts:[["","— nincs megadva —"],...o("callsigns")]},
       {k:"leader",l:"Járőrvezető",type:"select",opts:[["","— nincs megadva —"],...o("officers")]},
       {k:"partner",l:"Járőrtárs",type:"select",opts:[["","— nincs megadva —"],...o("officers")]},
