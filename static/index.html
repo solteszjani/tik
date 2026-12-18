@@ -226,8 +226,24 @@ function form(title,fields,vals,save,cancel){
 
 function viewPlans(){
  const plans=(S.plans||[]).filter(p=>p.owner_id===ME?.id).sort((a,b)=>(a.startAt||0)-(b.startAt||0));
- const rows=plans.map(p=>`<div class="mod" style="padding:16px;margin:10px 0"><b>Éjszakai szolgálat</b><div class="hint">${esc(p.date)} · ${esc(p.from)}–${esc(p.to)}</div><div class="hint">Hívónév: ${esc(labelOf("callsigns",p.callsign)||"—")} · Járőrvezető: ${esc(labelOf("officers",p.leader)||"—")} · Járőrtárs: ${esc(labelOf("officers",p.partner)||"—")} · Gépkocsi: ${esc(labelOf("cars",p.car)||"—")}</div><small>${p.activated?"Aktiválva":"Aktiválás: kezdés előtt 1 perccel"}</small></div>`).join("");
- $("#view").innerHTML=`<div class="top"><div><div class="eb">BRFK TIK / SZOLGÁLATI TERVEZÉS</div><h1>TERVEZET</h1></div><button class="pri" data-act="newplan">+ ÚJ TERVEZET</button></div><div class="hint">Az egység a szolgálat kezdete előtt 1 perccel automatikusan megjelenik az egységlistákban, majd a szolgálat végén automatikusan archiválódik.</div>${rows||'<div class="empty">Nincs még szolgálati tervezet.</div>'}`;
+ const pending=plans.filter(p=>!p.activated);
+ const rows=pending.map(p=>{
+   const L=by("officers",p.leader),P=by("officers",p.partner),car=by("cars",p.car),cs=by("callsigns",p.callsign),sh=by("shifts",p.shift);
+   const st=`${p.from||sh?.from||"—"}-${p.to||sh?.to||"—"}`;
+   const incomplete=(!p.callsign||!p.leader||!p.partner||!p.car||!p.shift);
+   const who=(o,t)=>`<div><span class="lb">${t}</span><b>${o?esc(o.name):"—"}</b><i>${o?esc(o.rank):"Nincs megadva"}</i></div>`;
+   const startDate=p.startAt?new Date(p.startAt).toLocaleDateString("hu-HU"):"—";
+   const activate=p.activationAt?new Date(p.activationAt).toLocaleString("hu-HU"):"—";
+   return `<div class="card" data-id="${esc(p.id)}" style="--c:var(--kuldheto)" data-plan="1">
+    <span class="grip" style="visibility:hidden">⠿</span>
+    <div class="hd"><h3>${esc(cs?.name||"Éjszakai szolgálat")}</h3><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="badge">TERVEZET</span>${incomplete?'<span class="badge incomplete">HIÁNYOS ADATOK</span>':'<span class="badge" style="--c:#36c98a">ADATOK KITÖLTVE</span>'}</div></div>
+    <div class="sub">${esc(startDate)} // ${esc(st)} // Aktiválás: ${esc(activate)}</div><div class="left"></div>
+    <div class="g2">${who(L,"Járőrvezető")}${who(P,"Járőrtárs")}</div>
+    <div class="g2" style="padding-top:0;border:0"><div><span class="lb">Szolgálati gépkocsi</span><b>${car?esc(car.plate):"—"}</b></div><div><span class="lb">Szolgálati idő</span><b>${esc(st)}</b></div></div>
+    <div class="ctl"><span class="hint">Aktiválás: ${esc(activate)}</span><button class="ghost" data-act="editplan">SZERKESZTÉS</button><button class="x" data-act="delplan" title="Tervezet törlése">×</button></div>
+   </div>`;
+ }).join("");
+ $("#view").innerHTML=`<div class="top"><div><div class="eb">BRFK TIK / SZOLGÁLATI TERVEZÉS</div><h1>TERVEZET</h1></div><button class="pri" data-act="newplan">+ ÚJ TERVEZET</button></div><div class="hint">A tervezet automatikusan aktiválódik a szolgálat kezdete előtt 1 perccel. Az aktív egységek között csak aktiválás után jelenik meg, majd a szolgálat végén archiválódik.</div><div class="cards">${rows||'<div class="empty">Nincs még szolgálati tervezet.</div>'}</div>`;
 }
 function viewProfile(){
  const created=ME?.created?new Date(ME.created).toLocaleString("hu-HU"):"Nem elérhető";
@@ -447,7 +463,7 @@ document.addEventListener("click",async e=>{
   else if(act==="newplan"){
     const o=c=>S[c].map(x=>[x.id,c==="officers"?`${x.name} (${x.rank})`:c==="cars"?x.plate:c==="shifts"?`${x.from}-${x.to}`:x.name]);
     form("Éjszakai szolgálat tervezése",[
-      {k:"date",l:"Szolgálat dátuma",type:"date",req:1},{k:"from",l:"Kezdés",type:"time",req:1},{k:"to",l:"Befejezés",type:"time",req:1},
+      {k:"from",l:"Kezdés",type:"time",req:1},{k:"to",l:"Befejezés",type:"time",req:1},
       {k:"callsign",l:"Hívónév",type:"select",opts:[["","— nincs megadva —"],...o("callsigns")]},
       {k:"leader",l:"Járőrvezető",type:"select",opts:[["","— nincs megadva —"],...o("officers")]},
       {k:"partner",l:"Járőrtárs",type:"select",opts:[["","— nincs megadva —"],...o("officers")]},
@@ -455,6 +471,23 @@ document.addEventListener("click",async e=>{
       {k:"car",l:"Szolgálati gépkocsi",type:"select",opts:[["","— nincs megadva —"],...o("cars")]},
       {k:"region_id",l:"Régió",type:"select",opts:[["","— nincs megadva —"],...(S.regions||[]).map(r=>[r.id,r.name])]}
     ],{},v=>api("POST","plans",v).then(r=>r.error||0));
+  }
+  else if(act==="editplan"){
+    const p=(S.plans||[]).find(x=>x.id===card?.dataset.id&&x.owner_id===ME?.id);if(!p)return;
+    const o=c=>S[c].map(x=>[x.id,c==="officers"?`${x.name} (${x.rank})`:c==="cars"?x.plate:c==="shifts"?`${x.from}-${x.to}`:x.name]);
+    form("Tervezet módosítása",[
+      {k:"from",l:"Kezdés",type:"time",req:1},{k:"to",l:"Befejezés",type:"time",req:1},
+      {k:"callsign",l:"Hívónév",type:"select",opts:[["","— nincs megadva —"],...o("callsigns")]},
+      {k:"leader",l:"Járőrvezető",type:"select",opts:[["","— nincs megadva —"],...o("officers")]},
+      {k:"partner",l:"Járőrtárs",type:"select",opts:[["","— nincs megadva —"],...o("officers")]},
+      {k:"shift",l:"Szolgálati idő",type:"select",opts:[["","— nincs megadva —"],...o("shifts")]},
+      {k:"car",l:"Szolgálati gépkocsi",type:"select",opts:[["","— nincs megadva —"],...o("cars")]},
+      {k:"region_id",l:"Régió",type:"select",opts:[["","— nincs megadva —"],...(S.regions||[]).map(r=>[r.id,r.name])]}
+    ],p,v=>api("PUT","plans/"+p.id,v).then(r=>r.error||0));
+  }
+  else if(act==="delplan"){
+    const p=(S.plans||[]).find(x=>x.id===card?.dataset.id&&x.owner_id===ME?.id);if(!p)return;
+    await api("DELETE","plans/"+p.id);load(true);
   }
   else if(act==="editunit")unitForm(u);
   else if(act==="delunit"){await api("DELETE","units/"+u.id);load(true)}
