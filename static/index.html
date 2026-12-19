@@ -333,12 +333,13 @@ function sortable(box){
     const ids=[...box.querySelectorAll(".card")].map(c=>c.dataset.id);S.units.sort((a,b)=>ids.indexOf(a.id)-ids.indexOf(b.id));await api("POST","reorder/units",ids)});
 }
 function unitForm(u){
-  const need=[["callsigns","hívónév"],["officers","járőr"],["shifts","szolgálati idő"],["cars","szolgálati gépkocsi"]].filter(([c])=>!S[c].length);
-  if(need.length||S.officers.length<2)return toast("Előbb hozd létre az Adminisztráció oldalon: "+(need.map(n=>n[1]).join(", ")||"legalább két járőrt")+".");
+  const need=[["callsigns","hívónév"],["shifts","szolgálati idő"]].filter(([c])=>!S[c].length);
+  if(need.length)return toast("Előbb hozd létre az Adminisztráció oldalon: "+need.map(n=>n[1]).join(", ")+".");
   const o=c=>S[c].filter(x=>c!=="cars"||x.state!=="Szervizben").map(x=>[x.id,c==="officers"?`${x.name} (${x.rank})`:c==="cars"?x.plate:c==="shifts"?`${x.from}-${x.to}`:x.name]);
-  form(u?"Egység szerkesztése":"Új egység",[{k:"callsign",l:"Hívónév",type:"select",opts:o("callsigns")},{k:"leader",l:"Járőrvezető",type:"select",opts:o("officers")},{k:"partner",l:"Járőrtárs",type:"select",opts:o("officers")},{k:"shift",l:"Szolgálati idő",type:"select",opts:o("shifts")},{k:"car",l:"Szolgálati gépkocsi",type:"select",opts:o("cars")},{k:"region_id",l:"Régió",type:"select",req:1,opts:[["","— válassz régiót —"],...(S.regions||[]).map(r=>[r.id,r.name])] }],u||{},
-    async v=>{if(v.leader===v.partner)return"A járőrvezető és a járőrtárs nem lehet ugyanaz a személy.";
-      const busy=S.units.find(x=>x.id!==u?.id&&[x.leader,x.partner].some(p=>[v.leader,v.partner].includes(p)));
+  form(u?"Egység szerkesztése":"Új egység",[{k:"callsign",l:"Hívónév",type:"select",opts:o("callsigns")},{k:"leader",l:"Járőrvezető (opcionális)",type:"select",opts:[["","— nincs megadva —"],...o("officers")]},{k:"partner",l:"Járőrtárs (opcionális)",type:"select",opts:[["","— nincs megadva —"],...o("officers")]},{k:"shift",l:"Szolgálati idő",type:"select",opts:o("shifts")},{k:"car",l:"Szolgálati gépkocsi (opcionális)",type:"select",opts:[["","— nincs megadva —"],...o("cars")]},{k:"region_id",l:"Régió",type:"select",req:1,opts:[["","— válassz régiót —"],...(S.regions||[]).map(r=>[r.id,r.name])] }],u||{},
+    async v=>{if(v.leader&&v.partner&&v.leader===v.partner)return"A járőrvezető és a járőrtárs nem lehet ugyanaz a személy.";
+      const selected=[v.leader,v.partner].filter(Boolean);
+      const busy=selected.length?S.units.find(x=>x.id!==u?.id&&[x.leader,x.partner].some(p=>p&&selected.includes(p))):null;
       if(busy)return"Egy kiválasztott járőr már másik egységben szolgál.";
       u?await api("PUT","units/"+u.id,v):await api("POST","units",v)});
 }
