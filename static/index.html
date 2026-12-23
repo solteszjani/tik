@@ -550,8 +550,7 @@ function noteForm(u,st){const ez=st==="intezkedik";form(ez?"Intézkedés adatai"
 document.addEventListener("change",async e=>{
   const s=e.target.closest('select[data-act="status"]');if(!s)return;
   const u=by("units",s.closest(".card").dataset.id);
-  if(s.value==="egyeb"||s.value==="intezkedik")return noteForm(u,s.value);
-  // Szünet státusz beállítása megerősítés nélkül.
+  // Státuszváltás közvetlenül, helyszín és megjegyzés bekérése nélkül.
   await api("PUT","units/"+u.id,{status:s.value});load(true);
 });
 document.addEventListener("dblclick",e=>{const t=e.target.closest("[data-open]");if(t&&!e.target.closest(".acts")){pbF=t.dataset.open||null;render()}

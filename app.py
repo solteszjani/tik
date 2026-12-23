@@ -144,19 +144,30 @@ def log(d, text, unit="", kind="status"):
 
 
 def shift_end(d, sid, ref=None):
-    """A szolgálati idő következő végének időpontja (ms) – ekkor kerül az egység az archívumba."""
-    sh = next((x for x in d["shifts"] if x["id"] == sid), None)
+    """A kiválasztott szolgálati idő tényleges lejárata (ms), Budapest időzónában."""
+    sh = next((x for x in d["shifts"] if str(x["id"]) == str(sid)), None)
     if not sh:
         return None
-    ref = ref or datetime.now()
+    tz = ZoneInfo("Europe/Budapest")
+    # Vercel futtatókörnyezete jellemzően UTC; a szolgálati időket magyar helyi
+    # idő szerint kell értelmezni, nem a szerver helyi időzónája szerint.
+    if ref is None:
+        ref = datetime.now(tz)
+    elif isinstance(ref, (int, float)):
+        ref = datetime.fromtimestamp(ref / 1000, tz)
+    elif ref.tzinfo is None:
+        ref = ref.replace(tzinfo=tz)
+    else:
+        ref = ref.astimezone(tz)
     (h1, m1), (h2, m2) = [map(int, sh[k].split(":")) for k in ("from", "to")]
     for off in (-1, 0, 1):
-        s = (ref + timedelta(days=off)).replace(hour=h1, minute=m1, second=0, microsecond=0)
-        e = s.replace(hour=h2, minute=m2)
-        if e <= s:
-            e += timedelta(days=1)
-        if e > ref:
-            return int(e.timestamp() * 1000)
+        start = (ref + timedelta(days=off)).replace(hour=h1, minute=m1, second=0, microsecond=0)
+        end = start.replace(hour=h2, minute=m2)
+        if end <= start:
+            end += timedelta(days=1)
+        if end > ref:
+            return int(end.timestamp() * 1000)
+    return None
 
 
 def archive_unit(d, u, reason, ts=None):
