@@ -559,7 +559,7 @@ async function startApp(){
  try{const r=await fetch("/api/auth/me"),a=await r.json();if(!a.authenticated){const d=await fetch("/api/public/ranks").then(x=>x.json());RANKS=(d||[]).map(x=>typeof x==="string"?x:x.name).filter(Boolean);authView("login");return;}ME=a.user;
  const r2=await fetch("/api/state");S=await r2.json();RANKS=(S.ranks||[]).map(x=>typeof x==="string"?x:x.name);S.users=S.users||[];
  const mn=document.querySelector("#meName");if(mn)mn.textContent=ME.name;const mm=document.querySelector("#meMeta");if(mm)mm.textContent=ME.rank+" · "+ME.department;
- render();off=S.now-Date.now();setInterval(()=>tick(),1000);setInterval(()=>load(false),5000);
+ render();off=S.now-Date.now();setInterval(()=>tick(),1000);setInterval(()=>load(false),15000);
  }catch(e){authView("login",e.message)}
 }
 

@@ -3,7 +3,7 @@ import json, os, threading, time, uuid, secrets
 from io import BytesIO
 from functools import wraps
 from werkzeug.security import generate_password_hash, check_password_hash
-from flask import session
+from flask import session, g, has_request_context
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 from flask import Flask, jsonify, request, send_file
@@ -81,6 +81,9 @@ def _default_state():
 
 
 def load():
+    # Egy HTTP-kérésen belül csak egyszer olvassuk be a teljes állapotot.
+    if has_request_context() and hasattr(g, '_brfk_state'):
+        return g._brfk_state
     if _neon_url():
         _ensure_neon()
         with _neon_connect() as conn:
@@ -116,6 +119,8 @@ def load():
         unit.setdefault("status_history", [])
         if not unit["status_history"]:
             unit["status_history"].append({"status": unit.get("status", "kuldheto"), "at": unit.get("since", unit.get("created", now())), "actor": "Rendszer (korábbi adat)"})
+    if has_request_context():
+        g._brfk_state = d
     return d
 
 
@@ -125,10 +130,12 @@ def save(d):
         from psycopg.types.json import Jsonb
         with _neon_connect() as conn:
             conn.execute("INSERT INTO brfk_tik_state (id, data, updated_at) VALUES (1, %s, NOW()) ON CONFLICT (id) DO UPDATE SET data=EXCLUDED.data, updated_at=NOW()", (Jsonb(d),))
+        if has_request_context(): g._brfk_state = d
         return
     with open(DB + ".tmp", "w", encoding="utf-8") as f:
         json.dump(d, f, ensure_ascii=False, indent=1)
     os.replace(DB + ".tmp", DB)
+    if has_request_context(): g._brfk_state = d
 
 
 def uname(d, u):
