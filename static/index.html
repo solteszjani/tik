@@ -299,15 +299,16 @@ function viewMain(){
   const mine=S.units.filter(u=>u.owner_id===ME?.id); const c=k=>mine.filter(u=>u.status===k).length;
   $("#view").innerHTML=`<div class="top"><div><div class="eb">BRFK TIK / ÉLŐ MŰVELETEK</div><h1>SAJÁT EGYSÉGEK</h1></div>
   <div style="text-align:right"><div class="clock" id="clk"></div><br><button class="pri" data-act="newunit">+ ÚJ EGYSÉG</button></div></div>
+  <div class="sec"><div><div class="eb">EGYSÉGKEZELŐ FELÜLET</div><h2>AKTÍV EGYSÉGEK</h2></div><span class="hint">ÁTHELYEZÉSHEZ HÚZD ⠿</span></div>
+  <div class="bar">${[["all","Mind"],...Object.entries(ST)].map(([k,v])=>`<button class="chip" data-act="flt" data-k="${k}">${v}<em>${k==="all"?mine.length:c(k)}</em></button>`).join("")}<input id="q" value="${esc(q)}" placeholder="Gyors keresés: hívójel, járőr, rendszám, helyszín…"></div>
+  <div class="cards" id="cards">${S.units.map(card).join("")||'<div class="empty">Még nem hoztál létre egységet. Az „Új egység” gombbal kezdhetsz.</div>'}</div>
   <div class="stats"><div><small>ÖSSZES EGYSÉG</small><b>${mine.length}</b></div><div><small>KÜLDHETŐ</small><b style="color:var(--kuldheto)">${c("kuldheto")}</b></div><div><small>INTÉZKEDIK</small><b style="color:var(--intezkedik)">${c("intezkedik")}</b></div><div><small>SZÜNETEN</small><b style="color:var(--szuneten)">${c("szuneten")}</b></div><div><small>EGYÉB</small><b style="color:var(--egyeb)">${c("egyeb")}</b></div></div>
   <div class="dashgrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:18px 0">
   <section class="mod" style="padding:18px"><div class="eb">BEJELENTKEZETT ÜGYELETES</div><h2 style="margin-top:8px">${esc(ME?.name||"—")}</h2><div class="hint">${esc(ME?.rank||"—")} · ${esc(ME?.class||ME?.department||"—")}</div></section>
   <section class="mod" style="padding:18px"><div class="eb">RÉGIÓNKÉNTI STÁTUSZ</div>${(S.regions||[]).map(r=>{const ru=S.units.filter(u=>u.region_id===r.id);return `<div style="display:flex;justify-content:space-between;margin-top:8px"><b>${esc(r.name)}</b><span>${ru.length} un. · ${ru.filter(u=>u.status==="kuldheto").length} küldhető · ${ru.filter(u=>u.status==="intezkedik").length} intézkedik</span></div>`}).join("")||"Nincs régió"}</section>
   <section class="mod" style="padding:18px"><div class="eb">UTOLSÓ 10 NAPLÓBEJEGYZÉS</div>${[...(S.log||[])].sort((a,b)=>(b.at||b.created||0)-(a.at||a.created||0)).slice(0,10).map(x=>`<div style="padding:7px 0;border-bottom:1px solid var(--ln)"><b>${esc(x.actor||"Naplózó ismeretlen")}</b><div>${esc(x.text||x.message||"Naplóbejegyzés")}</div><small class="hint">${x.at?new Date(x.at).toLocaleString("hu-HU"):""}</small></div>`).join("")||"Nincs naplóbejegyzés"}</section>
   </div>
-  <div class="sec"><div><div class="eb">EGYSÉGKEZELŐ FELÜLET</div><h2>AKTÍV EGYSÉGEK</h2></div><span class="hint">ÁTHELYEZÉSHEZ HÚZD ⠿</span></div>
-  <div class="bar">${[["all","Mind"],...Object.entries(ST)].map(([k,v])=>`<button class="chip" data-act="flt" data-k="${k}">${v}<em>${k==="all"?mine.length:c(k)}</em></button>`).join("")}<input id="q" value="${esc(q)}" placeholder="Gyors keresés: hívójel, járőr, rendszám, helyszín…"></div>
-  <div class="cards" id="cards">${S.units.map(card).join("")||'<div class="empty">Még nem hoztál létre egységet. Az „Új egység” gombbal kezdhetsz.</div>'}</div>`;
+`;
   sortable($("#cards"));applyF();tick();
 }
 function viewAllUnits(){
