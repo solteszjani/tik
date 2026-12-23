@@ -164,6 +164,31 @@ body.phone-view table{display:block;max-width:100%;overflow-x:auto}
 body.phone-view .tile{min-width:0}
 body.phone-view #view button,body.phone-view #view input,body.phone-view #view select,body.phone-view #view textarea{max-width:100%}
 
+
+/* Saját egységek – letisztult, jól tagolt irányítói dashboard */
+#view .top{align-items:center;gap:20px;padding:8px 0 20px;border-bottom:1px solid var(--ln);margin-bottom:18px}
+#view .top h1{font-size:clamp(24px,3vw,34px);letter-spacing:-.7px;margin:5px 0}
+#view .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:18px 0}
+#view .stats>div{background:linear-gradient(145deg,var(--panel),rgba(255,255,255,.025));border:1px solid var(--ln);border-radius:13px;padding:15px 17px;min-height:84px}
+#view .stats small{display:block;font-size:10px;letter-spacing:1px;line-height:1.5;color:var(--muted)}
+#view .stats b{display:block;font-size:27px;line-height:1.3;margin-top:5px}
+#view .dashgrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))!important;gap:12px!important;margin:16px 0 22px!important}
+#view .dashgrid .mod{border:1px solid var(--ln);border-radius:14px;background:var(--panel);box-shadow:0 5px 18px rgba(0,0,0,.08);padding:18px!important}
+#view .dashgrid .mod h2{font-size:20px;letter-spacing:-.3px}
+#view .sec{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 10px;border-top:1px solid var(--ln)}
+#view .sec h2{font-size:21px;margin:4px 0}
+#view .bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px;background:var(--panel);border:1px solid var(--ln);border-radius:12px;margin:10px 0 15px}
+#view .bar input{flex:1;min-width:220px;border-radius:9px}
+#view .chip{border-radius:9px;padding:8px 11px}
+#view .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px;align-items:start}
+#view .card{border-radius:15px;border:1px solid var(--ln);padding:18px;background:var(--panel);box-shadow:0 6px 20px rgba(0,0,0,.10);transition:transform .15s,border-color .15s}
+#view .card:hover{transform:translateY(-2px);border-color:var(--ac)}
+#view .card .hd{padding-bottom:12px;border-bottom:1px solid var(--ln);margin-bottom:12px}
+#view .card .hd h3{font-size:20px;letter-spacing:-.3px}
+#view .card .grid, #view .card .body{gap:12px}
+#view .empty{padding:30px;text-align:center;border:1px dashed var(--ln);border-radius:14px;color:var(--muted);background:var(--panel)}
+@media(max-width:700px){#view .top{align-items:flex-start;flex-direction:column}#view .top>div:last-child{text-align:left!important}#view .stats{grid-template-columns:repeat(2,minmax(0,1fr))}#view .bar input{min-width:100%}#view .sec{align-items:flex-start;flex-direction:column}}
+
 </style>
 </head>
 <body>
